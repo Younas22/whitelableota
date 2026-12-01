@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BlogPost;
+use App\Models\BlogCategory;
+use Illuminate\Http\Request;
+
+class PagesController extends Controller
+{
+    /** Basic SEO block shared by the public pages. */
+    private function seo(string $title, string $description = '', string $path = ''): array
+    {
+        $url = url($path);
+        return [
+            'title'       => $title,
+            'description' => $description,
+            'keywords'    => '',
+            'image'       => asset('public/assets/images/favicon.png'),
+            'url'         => $url,
+            'canonical'   => $url,
+        ];
+    }
+
+    // Front page — intentionally blank for now (design comes later).
+    public function home()
+    {
+        $seo = $this->seo(config('app.name'));
+        $schema = [];
+        return view('pages.home', compact('seo', 'schema'));
+    }
+
+    public function contact()
+    {
+        $seo = $this->seo('Contact Us - ' . config('app.name'), 'Get in touch with us.', 'contact');
+        $schema = [];
+        return view('pages.contact', compact('seo', 'schema'));
+    }
+
+    public function blog(Request $request)
+    {
+        $seo = $this->seo('Blog - ' . config('app.name'), 'Latest articles, guides and news.', 'blogs');
+        $schema = [];
+
+        // Get featured post (most recent or manually featured)
+        $featuredPost = BlogPost::with(['category', 'author'])
+                              ->where('status', 'published')
+                              ->where('is_featured', true)
+                              ->latest('published_at')
+                              ->first();
+
+        if (!$featuredPost) {
+            $featuredPost = BlogPost::with(['category', 'author'])
+                                  ->where('status', 'published')
+                                  ->latest('published_at')
+                                  ->first();
+        }
+
+        // Get initial blog posts (excluding featured post)
+        $query = BlogPost::with(['category', 'author'])
+                        ->where('status', 'published');
+        
+        if ($featuredPost) {
+            $query->where('id', '!=', $featuredPost->id);
+        }
+
+// dd($featuredPost->published_at->format('M d, Y'));
+        // Apply filters
+        if ($request->has('category') && $request->category !== 'all') {
+            $query->whereHas('category', function($q) use ($request) {
+                $q->where('slug', $request->category);
+            });
+        }
+
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('excerpt', 'like', "%{$search}%")
+                  ->orWhere('content', 'like', "%{$search}%");
+            });
+        }
+
+        $blogs = $query->latest('published_at')->paginate(9);
+        
+        // Get all active categories that have blog posts
+        $categories = BlogCategory::has('posts')
+                            ->whereHas('posts', function($query) {
+                                $query->where('status', 'published');
+                            })
+                            ->withCount(['posts' => function($query) {
+                                $query->where('status', 'published');
+                            }])
+                            ->orderBy('blog_categories.id')
+                            ->get()
+                            // one entry per category, even if a join somewhere repeats rows
+                            ->unique('id')
+                            ->values();
+
+        // Get blog stats
+        $stats = [
+            'total_posts' => BlogPost::where('status', 'published')->count(),
+            'total_views' => BlogPost::where('status', 'published')->sum('views_count'),
+            'total_categories' => $categories->count()
+        ];
+        
+        return view('pages.blog', compact('blogs', 'categories', 'featuredPost', 'stats', 'seo','schema'));
+    }
+
+
+    public function loadMore(Request $request)
+    {
+        $page = $request->get('page', 1);
+        
+        $query = BlogPost::with(['category', 'author'])
+                        ->where('status', 'published');
+
+        // Exclude featured post from load more results
+        if ($request->has('exclude_featured') && $request->exclude_featured) {
+            $featuredPost = BlogPost::where('status', 'published')
+                                  ->where('is_featured', true)
+                                  ->latest('published_at')
+                                  ->first();
+            
+            if (!$featuredPost) {
+                $featuredPost = BlogPost::where('status', 'published')
+                                      ->latest('published_at')
+                                      ->first();
+            }
+            
+            if ($featuredPost) {
+                $query->where('id', '!=', $featuredPost->id);
+            }
+        }
+
+        // Apply filters
+        if ($request->has('category') && $request->category !== 'all') {
+            $query->whereHas('category', function($q) use ($request) {
+                $q->where('slug', $request->category);
+            });
+        }
+
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('excerpt', 'like', "%{$search}%")
+                  ->orWhere('content', 'like', "%{$search}%");
+            });
+        }
+
+        $blogs = $query->latest('published_at')->paginate(9, ['*'], 'page', $page);
+
+        if ($request->ajax()) {
+            $html = view('common.blog-cards', compact('blogs'))->render();
+            
+            return response()->json([
+                'html' => $html,
+                'has_more' => $blogs->hasMorePages(),
+                'next_page' => $blogs->currentPage() + 1
+            ]);
+        }
+
+        return redirect()->route('blog');
+    }
+
+
+    public function blogdetail($slug)
+{
+    $post = BlogPost::with(['category', 'author', 'tags', 'comments.author'])
+                   ->where('slug', $slug)
+                   ->where('status', 'published')
+                   ->firstOrFail();
+
+    // Increment views
+    $post->incrementViews();
+
+    // Get related posts
+    $relatedPosts = BlogPost::with(['category', 'author'])
+                          ->where('status', 'published')
+                          ->where('id', '!=', $post->id)
+                          ->where('category_id', $post->category_id)
+                          ->latest('published_at')
+                          ->limit(3)
+                          ->get();
+
+
+                          // SEO metadata
+    $seo = [
+        'title' => $post->seo_title ?: $post->title,
+        'description' => $post->meta_description ?: $post->excerpt,
+        'keywords' => $post->tags->pluck('name')->implode(', '),
+        'image' => $post->featured_image ? asset('public/' . $post->featured_image) : asset('public/assets/images/favicon.png'),
+        'url' => url($slug),
+        'canonical' => url($slug),
+    ];
+
+    // Only the schema added via admin/content/blog/{post}/edit is shown.
+    $schema = !empty($post->schema) ? ['custom' => $post->schema] : [];
+
+    return view('pages.blogdetails', compact('post', 'relatedPosts', 'seo', 'schema'));
+}
+}

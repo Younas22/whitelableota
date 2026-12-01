@@ -1,0 +1,11 @@
+Sitemap: https://travelbookingpanel.com/sitemap.xml
+
+User-agent: *
+Allow: /
+
+# Block LinkedIn tracking parameter URLs
+Disallow: /*?trk=
+
+# Block common UTM/tracking parameter spam
+Disallow: /*?utm_source=
+Disallow: /*?ref=
