@@ -126,8 +126,11 @@ function initFaq() {
 
 /* Consultation form → existing contact endpoint (stored in Admin → Contact Messages) */
 function initConsultForm() {
-    const form = document.querySelector('[data-consult-form]');
-    if (!form) return;
+    document.querySelectorAll('[data-consult-form]').forEach(initForm);
+}
+
+/* Validated AJAX form → contact endpoint. Only rules for fields present in the form apply. */
+function initForm(form) {
     const status = form.querySelector('[data-form-status]');
     const button = form.querySelector('button[type="submit"]');
     const rules = {
@@ -136,7 +139,10 @@ function initConsultForm() {
         country: (v) => (v.trim() ? '' : 'Please tell us your country.'),
         business_type: (v) => (v ? '' : 'Please choose your business type.'),
         package: (v) => (v ? '' : 'Please choose a package.'),
+        subject: (v) => (v.trim().length >= 3 ? '' : 'Please add a short subject.'),
+        message: (v) => (v.trim().length >= 10 ? '' : 'Please write a message of at least 10 characters.'),
     };
+    Object.keys(rules).forEach((k) => { if (!form.elements[k]) delete rules[k]; });
     const showError = (name, msg) => {
         const input = form.elements[name];
         const err = form.querySelector(`[data-error-for="${name}"]`);
@@ -185,7 +191,7 @@ function initConsultForm() {
             if (res.ok && data.success) {
                 form.reset();
                 status.dataset.state = 'success';
-                status.textContent = 'Thank you! An OTA expert will contact you within one business day.';
+                status.textContent = form.dataset.success || 'Thank you! An OTA expert will contact you within one business day.';
             } else {
                 if (data.errors) Object.entries(data.errors).forEach(([k, v]) => showError(k, v[0]));
                 status.dataset.state = 'error';

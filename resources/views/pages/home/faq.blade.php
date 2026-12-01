@@ -6,7 +6,7 @@
                 <p class="eyebrow">FAQ</p>
                 <h2 id="faq-title" class="section-title mt-5">Questions, answered.</h2>
                 <p class="mt-5 text-ink/70">Can't find what you're looking for? Our team is happy to help.</p>
-                <a href="{{ route('contact') }}" class="btn btn-md btn-dark mt-8">Contact us <i data-lucide="arrow-right" class="btn-arrow size-4 text-brand"></i></a>
+                @if($faqCta ?? true)<a href="{{ route('contact') }}" class="btn btn-md btn-dark mt-8">Contact us <i data-lucide="arrow-right" class="btn-arrow size-4 text-brand"></i></a>@endif
             </div>
         </div>
 

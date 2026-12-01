@@ -16,9 +16,9 @@
                 <span class="relative z-10 grid size-14 place-items-center rounded-2xl bg-ink font-display text-lg font-extrabold text-brand lg:mx-auto">01</span>
                 <div class="lg:mt-7">
                     <h3 class="font-display text-2xl font-bold">Choose Your Package.</h3>
-                    <p class="mt-2 text-ink/65">Pick Launch Suite, Agency Pro or Enterprise Plus based on your modules, panels and markets.</p>
+                    <p class="mt-2 text-ink/65">Pick Starter, Agency Pro or Enterprise Plus based on your modules, panels and markets.</p>
                     <div class="mt-6 flex flex-wrap gap-2 lg:justify-center" aria-hidden="true">
-                        <span class="chip">Launch Suite</span>
+                        <span class="chip">Starter</span>
                         <span class="chip !border-ink !bg-ink !text-white"><i data-lucide="check" class="size-3 text-brand"></i>Agency Pro</span>
                         <span class="chip">Enterprise Plus</span>
                     </div>

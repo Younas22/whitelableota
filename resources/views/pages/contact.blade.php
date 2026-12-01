@@ -1,619 +1,201 @@
 @extends('common.layout')
 @section('content')
+@php
+    // Contact details come from Admin → Website Settings (Contact / Social). Unset channels are hidden.
+    $email    = \App\Models\Setting::getValue('contact_email', 'contact');
+    $support  = \App\Models\Setting::getValue('support_email', 'contact');
+    $phone    = \App\Models\Setting::getValue('contact_phone', 'contact');
+    $whatsapp = \App\Models\Setting::getValue('whatsapp_number', 'social');
+    $address  = \App\Models\Setting::getValue('business_address', 'contact');
+    $waDigits = $whatsapp ? preg_replace('/\D+/', '', $whatsapp) : null;
 
-<style>
-    body { font-family: 'Inter', sans-serif; }
+    $channels = array_values(array_filter([
+        $whatsapp ? ['icon' => 'message-circle', 'label' => 'WhatsApp', 'value' => $whatsapp, 'text' => 'Fastest way to reach our team.',
+                     'href' => 'https://wa.me/' . $waDigits . '?text=' . rawurlencode('Hi! I would like to know more about ' . config('app.name') . '.'), 'cta' => 'Chat on WhatsApp', 'external' => true] : null,
+        $email    ? ['icon' => 'mail', 'label' => 'Email', 'value' => $email, 'text' => 'Sales, pricing and partnerships.',
+                     'href' => 'mailto:' . $email, 'cta' => 'Send an email', 'external' => false] : null,
+        $support && $support !== $email ? ['icon' => 'headset', 'label' => 'Support', 'value' => $support, 'text' => 'Help for existing customers.',
+                     'href' => 'mailto:' . $support, 'cta' => 'Email support', 'external' => false] : null,
+        $phone    ? ['icon' => 'phone', 'label' => 'Phone', 'value' => $phone, 'text' => 'Talk to us directly.',
+                     'href' => 'tel:' . preg_replace('/[^\d+]/', '', $phone), 'cta' => 'Call now', 'external' => false] : null,
+    ]));
 
-    /* ── Shared tokens (matches home/pricing/features/platform) ── */
-    .hp-grad-text { color: #2563eb; }
-    .hp-section-badge {
-        display: inline-flex; align-items: center; gap: 6px;
-        background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-        padding: 6px 14px; border-radius: 100px;
-        font-size: .72rem; font-weight: 700; letter-spacing: .03em;
-    }
-    /* Card — same as .hp-pc on pricing */
-    .ct-card {
-        background: #fff; border: 1.5px solid #e0e7ff; border-radius: 24px;
-        padding: 32px 26px; position: relative; overflow: hidden;
-        transition: transform .25s, box-shadow .25s, border-color .25s;
-        box-shadow: 0 4px 24px rgba(37,99,235,.06);
-        display: flex; flex-direction: column;
-    }
-    .ct-card:hover { transform: translateY(-5px); box-shadow: 0 20px 56px rgba(37,99,235,.13); border-color: #bfdbfe; }
+    $topics = ['Pricing & Packages', 'Live Demo Request', 'Supplier / API Integration', 'Customization', 'Technical Support', 'Partnership / Reseller', 'General Inquiry'];
+    $site = config('whitelabel');
+    $site['faqs'] = array_slice($site['faqs'], 0, 6);
+@endphp
 
-    /* Contact method card — illustrated banner + overlapping icon */
-    .ct-mcard {
-        background: #fff; border: 1px solid #e5e9f5; border-radius: 22px; overflow: hidden;
-        box-shadow: 0 4px 24px rgba(37,99,235,.06);
-        transition: transform .25s, box-shadow .25s, border-color .25s;
-    }
-    .ct-mcard:hover { transform: translateY(-5px); box-shadow: 0 20px 56px rgba(37,99,235,.13); border-color: #bfdbfe; }
-    .ct-mcard-banner {
-        position: relative; height: 130px;
-        background: #dbeafe;
-    }
-    .ct-mcard-banner::before {
-        content: ''; position: absolute; inset: 0;
-        background-image: radial-gradient(circle, rgba(37,99,235,.16) 1px, transparent 1px);
-        background-size: 20px 20px; opacity: .6;
-    }
-    .ct-mcard-banner::after {
-        content: ''; position: absolute; left: -12%; right: -12%; bottom: -2px; height: 42px;
-        background: #fff;
-        border-radius: 50%;
-        transform: scaleX(1.3);
-    }
-    .ct-mcard-deco { position: absolute; color: #2563eb; opacity: .32; }
-    .ct-mcard-deco-plane { top: 18px; left: 22px; font-size: .95rem; transform: rotate(-18deg); }
-    .ct-mcard-deco-pin   { top: 20px; right: 24px; font-size: .85rem; }
-    .ct-mcard-deco-beach { bottom: 30px; left: 30px; font-size: .8rem; opacity: .22; }
-    .ct-mcard-icon {
-        position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%);
-        width: 62px; height: 62px; border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 8px 22px rgba(15,23,42,.16), 0 0 0 6px #fff;
-        font-size: 1.4rem; z-index: 3;
-    }
-    .ct-mcard-body { padding: 42px 24px 26px; text-align: center; }
-    .ct-mcard-pill {
-        display: inline-flex; align-items: center; gap: 5px;
-        background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-        padding: 3px 10px; border-radius: 100px;
-        font-size: .62rem; font-weight: 700; letter-spacing: .03em; margin-bottom: 10px;
-    }
-    .ct-mcard-title { font-size: 1.1rem; font-weight: 900; color: #111827; margin-bottom: 6px; }
-    .ct-mcard-desc { font-size: .78rem; color: #6b7280; line-height: 1.55; margin-bottom: 14px; min-height: 38px; }
-    .ct-mcard-detail {
-        background: #f8fafc; border: 1px solid #eef2fb; border-radius: 10px;
-        padding: 9px 12px; font-size: .84rem; font-weight: 800; margin-bottom: 16px;
-    }
+{{-- ===== Hero ===== --}}
+<section class="relative overflow-hidden bg-white" aria-labelledby="contact-title">
+    <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[38%] bg-cream lg:block" aria-hidden="true"></div>
+    <svg class="pointer-events-none absolute top-10 right-[8%] hidden size-[360px] text-ink/10 lg:block" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+        <circle cx="200" cy="200" r="198" stroke="currentColor" stroke-dasharray="2 8"/>
+        <circle cx="200" cy="200" r="130" stroke="currentColor" stroke-dasharray="2 8"/>
+    </svg>
 
-    /* Buttons — flat #2563eb, squared corners (matches hp-btn-primary/secondary site-wide) */
-    .hp-btn-primary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        background: #2563eb; color: #fff !important;
-        padding: 13px 26px; border-radius: 0; font-weight: 700; font-size: .87rem;
-        text-decoration: none; box-shadow: 0 8px 28px -4px rgba(37,99,235,.40);
-        transition: all .22s; border: none; cursor: pointer;
-    }
-    .hp-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px -4px rgba(37,99,235,.52); color: #fff !important; }
-    .hp-btn-primary:disabled { opacity: .7; cursor: not-allowed; transform: none; }
-
-    .hp-btn-outline {
-        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        background: #fff; color: #1e3a8a !important; padding: 12px 22px; border-radius: 0;
-        font-weight: 600; font-size: .87rem; text-decoration: none;
-        border: 1.5px solid #bfdbfe; box-shadow: 0 2px 8px rgba(0,0,0,.05);
-        transition: all .22s;
-    }
-    .hp-btn-outline:hover { border-color: #2563eb; background: #eff6ff; transform: translateY(-2px); color: #1e3a8a !important; }
-
-    .hp-btn-wa {
-        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        background: #16a34a; color: #fff !important; padding: 13px 26px; border-radius: 0;
-        font-weight: 700; font-size: .87rem; text-decoration: none;
-        box-shadow: 0 8px 28px -4px rgba(22,163,74,.35); transition: all .22s;
-    }
-    .hp-btn-wa:hover { opacity: .88; transform: translateY(-2px); color: #fff !important; }
-
-    /* Grids */
-    .ct-method-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-    @media (min-width: 768px) { .ct-method-grid { grid-template-columns: repeat(3,1fr); } }
-
-    .ct-two-col { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
-    @media (min-width: 1024px) { .ct-two-col { grid-template-columns: 1fr 1fr; } }
-
-    .ct-form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 640px) { .ct-form-grid-2 { grid-template-columns: 1fr 1fr; } }
-
-    /* Form inputs */
-    .ct-label { display: block; font-size: .72rem; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 5px; }
-    .ct-input {
-        width: 100%; padding: 10px 14px; border: 1.5px solid #e0e7ff; border-radius: 10px;
-        font-size: .84rem; color: #111827; outline: none; transition: border-color .18s, box-shadow .18s;
-        background: #fff; font-family: 'Inter', sans-serif;
-        box-shadow: 0 1px 4px rgba(37,99,235,.04);
-    }
-    .ct-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.08); }
-    .ct-form-msg { display: none; font-size: .8rem; font-weight: 600; padding: 10px 14px; border-radius: 10px; margin-top: 4px; }
-    .ct-form-msg.is-ok  { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-    .ct-form-msg.is-err { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-
-    /* Trust / icon badge */
-    .hp-icon-box {
-        width: 36px; height: 36px; border-radius: 10px; background: #eff6ff;
-        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-
-    /* FAQ */
-    .ct-faq-item {
-        background: #fff; border: 1.5px solid #e0e7ff; border-radius: 16px; overflow: hidden;
-        transition: box-shadow .22s, border-color .22s;
-    }
-    .ct-faq-item:hover { box-shadow: 0 8px 32px rgba(37,99,235,.10); border-color: #bfdbfe; }
-    .ct-faq-item details summary { list-style: none; }
-    .ct-faq-item details summary::-webkit-details-marker { display: none; }
-    .ct-faq-item details[open] .ct-chevron { transform: rotate(180deg); }
-    .ct-chevron { transition: transform .25s; flex-shrink: 0; color: #2563eb; }
-
-    /* Help card */
-    .hp-help-card {
-        background: #fff; border: 1.5px solid #e0e7ff; border-radius: 20px;
-        padding: 40px 32px; text-align: center; box-shadow: 0 4px 20px rgba(37,99,235,.05);
-    }
-
-    /* Trust bar */
-    .hp-trust-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 32px; }
-    .hp-trust-item { display: inline-flex; align-items: center; gap: 7px; font-size: .78rem; color: #4b5563; font-weight: 600; }
-
-    /* Stats */
-    .ct-stat-num { font-size: 1.3rem; font-weight: 900; color: #2563eb; }
-    .ct-stat-label { font-size: .6rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .06em; }
-
-    /* Divider */
-    .hp-divider { height: 1px; background: #eef2fb; margin: 20px 0; }
-
-    /* Office info icon circles */
-    .ct-office-icon { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 3px; background: #eff6ff; }
-
-    /* CTA strip — flat #2563eb, no gradient (matches hp-cta-section / fp-cta / plt-cta) */
-    .ct-cta-strip { background: #2563eb; padding: 64px 16px; position: relative; overflow: hidden; }
-    .ct-cta-glow {
-        position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-        width: 700px; height: 400px;
-        background: radial-gradient(ellipse, rgba(255,255,255,.07) 0%, transparent 65%);
-        pointer-events: none;
-    }
-    .ct-cta-btn {
-        display: inline-flex; align-items: center; gap: 7px;
-        background: #fff; color: #1e3a8a !important; padding: 14px 28px;
-        border-radius: 0; font-size: .9rem; font-weight: 800;
-        text-decoration: none; box-shadow: 0 6px 24px rgba(0,0,0,.15);
-        transition: all .2s;
-    }
-    .ct-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,.20); color: #1e3a8a !important; }
-
-    @keyframes hp-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.65)} }
-    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: #2563eb; display: inline-block; animation: hp-pulse 2s ease-in-out infinite; }
-
-    /* Scroll fade */
-    .hp-fade { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
-    .hp-fade.visible { opacity: 1; transform: none; }
-
-    /* Hero background image */
-    .ct-hero-bg {
-        position: absolute; inset: 0;
-        background-image: url('{{ url("public/assets/images/main/features-hero-bg.png") }}');
-        background-repeat: no-repeat;
-        background-position: center 60%;
-        background-size: cover;
-    }
-    .ct-hero-scrim {
-        position: absolute; inset: 0;
-        background: radial-gradient(ellipse at center, rgba(255,255,255,.6) 0%, rgba(255,255,255,.25) 50%, rgba(255,255,255,0) 78%);
-    }
-    @media (max-width: 767px) {
-        .ct-hero-bg, .ct-hero-scrim { display: none; }
-    }
-</style>
-
-<!-- ══ HERO ══════════════════════════════════════════════════════════ -->
-<section style="background:linear-gradient(150deg,#f0f5ff 0%,#ffffff 55%,#eef2ff 100%);padding:36px 0 28px;position:relative;overflow:hidden;">
-    <div class="ct-hero-bg"></div>
-    <div class="ct-hero-scrim"></div>
-    <div style="position:absolute;inset:0;background-image:radial-gradient(circle,rgba(30,58,138,.12) 1px,transparent 1px);background-size:36px 36px;opacity:.2;pointer-events:none;"></div>
-
-    <div class="max-w-3xl mx-auto px-6 text-center" style="position:relative;z-index:1;">
-        <div class="hp-section-badge mb-3">
-            <span class="badge-dot"></span>
-            24/7 Support Available
+    <div class="relative mx-auto grid max-w-7xl gap-12 px-5 pt-14 pb-16 lg:grid-cols-12 lg:items-center lg:px-8 lg:pt-20 lg:pb-20">
+        <div class="lg:col-span-7" data-stagger>
+            <p class="eyebrow" data-reveal>Contact</p>
+            <h1 id="contact-title" class="mt-6 font-display text-[2.4rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-ink sm:text-5xl xl:text-6xl" data-reveal>
+                Let's talk about your <span class="relative inline-block">travel platform.<svg class="absolute -bottom-2 left-0 h-3 w-full text-brand" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9c60-6 180-8 296-3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
+            </h1>
+            <p class="mt-7 max-w-xl text-base leading-relaxed text-ink/70 sm:text-lg" data-reveal>
+                Questions about modules, pricing, supplier APIs or a live demo? Send us a message and an OTA expert will get back to you.
+            </p>
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-reveal>
+                <a href="#contact-form" class="btn btn-lg btn-primary" data-magnetic>Send a message <i data-lucide="arrow-right" class="btn-arrow size-5"></i></a>
+                <a href="{{ route('home') }}#consultation" class="btn btn-lg btn-secondary">Book a consultation</a>
+            </div>
         </div>
-        <h1 class="font-black text-gray-900 leading-tight mb-2" style="font-size:clamp(1.6rem,4vw,2.4rem);">
-            Get In Touch. <span class="hp-grad-text">With Our Team.</span>
-        </h1>
-        <p class="text-gray-500 text-sm leading-relaxed mb-6 max-w-xl mx-auto">
-            Ready to launch your travel booking platform? Our experts are here to help you get started in 15 minutes!
-        </p>
 
-        <div class="flex flex-wrap justify-center gap-6">
-            <div class="text-center">
-                <div class="ct-stat-num">24/7</div>
-                <div class="ct-stat-label">Support</div>
-            </div>
-            <div class="text-center">
-                <div class="ct-stat-num">⚡</div>
-                <div class="ct-stat-label">Instant Reply</div>
-            </div>
-            <div class="text-center">
-                <div class="ct-stat-num">💬</div>
-                <div class="ct-stat-label">WhatsApp Ready</div>
-            </div>
-            <div class="text-center">
-                <div class="ct-stat-num">👥</div>
-                <div class="ct-stat-label">Expert Team</div>
+        <div class="lg:col-span-5" data-reveal>
+            <div class="relative mx-auto max-w-sm lg:mr-0 lg:ml-auto" data-parallax>
+                <div class="rounded-3xl bg-ink p-6 text-white shadow-lift" data-depth="0.6">
+                    <div class="flex items-center gap-3">
+                        <span class="relative grid size-11 place-items-center rounded-full bg-brand text-ink">
+                            <span class="absolute inset-0 rounded-full bg-brand/40 animate-pulse-ring" aria-hidden="true"></span>
+                            <i data-lucide="message-circle" class="relative size-5"></i>
+                        </span>
+                        <div>
+                            <p class="font-display font-bold">Our team is here to help</p>
+                            <p class="text-xs text-white/60">Sales · Demos · Integrations · Support</p>
+                        </div>
+                    </div>
+                    <ul class="mt-6 grid gap-3 text-sm">
+                        @foreach([['clock', 'Reply within one business day'], ['package', 'Help choosing the right package'], ['headset', '24/7 support for customers']] as $p)
+                        <li class="flex items-center gap-3 rounded-xl bg-white/[.06] px-3.5 py-3"><i data-lucide="{{ $p[0] }}" class="size-4 text-brand"></i>{{ $p[1] }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                <div class="absolute -bottom-6 -left-6 hidden rounded-2xl border border-ink/10 bg-white px-4 py-3 shadow-lift sm:block" data-depth="1.4">
+                    <p class="flex items-center gap-2 text-xs font-bold"><span class="grid size-5 place-items-center rounded-full bg-brand"><i data-lucide="check" class="size-3"></i></span>Message received</p>
+                    <p class="mt-0.5 text-[0.65rem] text-ink/55">An OTA expert will reply soon</p>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ══ CONTACT METHOD CARDS ══════════════════════════════════════════ -->
-<section class="py-16" style="background:#fff;">
-    <div class="max-w-6xl mx-auto px-6">
-        <div class="ct-method-grid hp-fade">
+{{-- ===== Channels + form ===== --}}
+<section id="contact-form" class="scroll-mt-24 border-t border-ink/10 bg-cream py-16 lg:py-24" aria-labelledby="form-title">
+    <div class="mx-auto grid max-w-7xl gap-8 px-5 lg:grid-cols-12 lg:px-8">
 
-            <!-- WhatsApp -->
-            <div class="ct-mcard">
-                <div class="ct-mcard-banner">
-                    <i class="fas fa-plane ct-mcard-deco ct-mcard-deco-plane"></i>
-                    <i class="fas fa-map-marker-alt ct-mcard-deco ct-mcard-deco-pin"></i>
-                    <i class="fas fa-umbrella-beach ct-mcard-deco ct-mcard-deco-beach"></i>
-                    <div class="ct-mcard-icon" style="background:#dcfce7;">
-                        <i class="fab fa-whatsapp" style="color:#16a34a;"></i>
-                    </div>
-                </div>
-                <div class="ct-mcard-body">
-                    <div class="ct-mcard-pill">WhatsApp</div>
-                    <div class="ct-mcard-title">WhatsApp Support</div>
-                    <p class="ct-mcard-desc">Get instant responses on WhatsApp. 24/7 available.</p>
-                    <div class="ct-mcard-detail" style="color:#16a34a;">+92 320 7560200</div>
-                    <a href="https://wa.me/923207560200?text=Hi, I'm interested in TravelBookingPanel and would like to know more about how to get started. Please let me know the next steps." target="_blank" class="hp-btn-wa" style="width:100%;">
-                        <i class="fab fa-whatsapp"></i> Chat Now
-                    </a>
-                </div>
-            </div>
-
-            <!-- Email -->
-            <div class="ct-mcard">
-                <div class="ct-mcard-banner">
-                    <i class="fas fa-plane ct-mcard-deco ct-mcard-deco-plane"></i>
-                    <i class="fas fa-map-marker-alt ct-mcard-deco ct-mcard-deco-pin"></i>
-                    <i class="fas fa-umbrella-beach ct-mcard-deco ct-mcard-deco-beach"></i>
-                    <div class="ct-mcard-icon" style="background:#eff6ff;">
-                        <i class="fas fa-envelope" style="color:#2563eb;"></i>
-                    </div>
-                </div>
-                <div class="ct-mcard-body">
-                    <div class="ct-mcard-pill">Email</div>
-                    <div class="ct-mcard-title">Email Support</div>
-                    <p class="ct-mcard-desc">Send detailed questions and get answers within hours.</p>
-                    <div class="ct-mcard-detail" style="color:#2563eb;font-size:.76rem;">contact@travelbookingpanel.com</div>
-                    <a href="mailto:contact@travelbookingpanel.com?subject=TravelBookingPanel Inquiry" class="hp-btn-primary" style="width:100%;">
-                        <i class="fas fa-envelope"></i> Send Email
-                    </a>
-                </div>
-            </div>
-
-            <!-- Phone -->
-            <div class="ct-mcard">
-                <div class="ct-mcard-banner">
-                    <i class="fas fa-plane ct-mcard-deco ct-mcard-deco-plane"></i>
-                    <i class="fas fa-map-marker-alt ct-mcard-deco ct-mcard-deco-pin"></i>
-                    <i class="fas fa-umbrella-beach ct-mcard-deco ct-mcard-deco-beach"></i>
-                    <div class="ct-mcard-icon" style="background:#eff6ff;">
-                        <i class="fas fa-phone" style="color:#2563eb;"></i>
-                    </div>
-                </div>
-                <div class="ct-mcard-body">
-                    <div class="ct-mcard-pill">Phone</div>
-                    <div class="ct-mcard-title">Direct Call</div>
-                    <p class="ct-mcard-desc">Speak directly with our experts.</p>
-                    <div class="ct-mcard-detail" style="color:#2563eb;">+92 320 7560200</div>
-                    <a href="tel:+923207560200" class="hp-btn-primary" style="width:100%;">
-                        <i class="fas fa-phone"></i> Call Now
-                    </a>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-<!-- ══ FORM + OFFICE INFO ════════════════════════════════════════════ -->
-<section class="py-16" style="background:#f8fafc;">
-    <div class="max-w-6xl mx-auto px-6">
-        <div class="ct-two-col hp-fade" style="transition-delay:.1s;">
-
-            <!-- Contact Form -->
-            <div class="ct-card" style="padding:36px 30px;">
-                <h2 class="font-black text-gray-900 mb-1" style="font-size:1.3rem;">Send Us a Message</h2>
-                <p style="font-size:.78rem;color:#6b7280;margin-bottom:24px;">We respond within 2 hours, every day.</p>
-                <div class="hp-divider" style="margin-top:0;"></div>
-
-                <form id="ctContactForm" style="display:flex;flex-direction:column;gap:14px;">
-                    @csrf
-                    <div class="ct-form-grid-2">
-                        <div>
-                            <label class="ct-label">Full Name *</label>
-                            <input type="text" name="name" required class="ct-input" placeholder="Enter your name">
-                        </div>
-                        <div>
-                            <label class="ct-label">Email Address *</label>
-                            <input type="email" name="email" required class="ct-input" placeholder="your@email.com">
-                        </div>
-                    </div>
-
-                    <div class="ct-form-grid-2">
-                        <div>
-                            <label class="ct-label">Phone Number</label>
-                            <input type="tel" name="phone" class="ct-input" placeholder="+92 300 1234567">
-                        </div>
-                        <div>
-                            <label class="ct-label">I'm Interested In</label>
-                            <select name="service" class="ct-input">
-                                <option value="">Select an option</option>
-                                <option value="Pricing & Packages">Pricing & Packages</option>
-                                <option value="Live Demo Request">Live Demo Request</option>
-                                <option value="Technical Support">Technical Support</option>
-                                <option value="Partnership / Reseller">Partnership / Reseller</option>
-                                <option value="General Inquiry">General Inquiry</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="ct-label">Subject *</label>
-                        <input type="text" name="subject" required class="ct-input" placeholder="How can we help?">
-                    </div>
-
-                    <div>
-                        <label class="ct-label">Message *</label>
-                        <textarea name="message" required rows="4" class="ct-input" style="resize:none;" placeholder="Tell us your requirements..."></textarea>
-                    </div>
-
-                    <div id="ctFormMsg" class="ct-form-msg"></div>
-
-                    <button type="submit" class="hp-btn-primary" style="width:100%;padding:14px;font-size:.9rem;">
-                        <i class="fas fa-paper-plane"></i> <span class="ct-submit-text">Send Message</span>
-                    </button>
-                    <p style="font-size:.7rem;color:#9ca3af;text-align:center;">We'll get back to you within 2 hours!</p>
-                </form>
-            </div>
-
-            <!-- Office Info + Map -->
-            <div style="display:flex;flex-direction:column;gap:20px;">
-
-                <!-- Office Card -->
-                <div class="ct-card" style="padding:32px 26px;">
-                    <h3 class="font-black text-gray-900 mb-1" style="font-size:1.1rem;">Our Office</h3>
-                    <p style="font-size:.75rem;color:#9ca3af;margin-bottom:20px;">Find us, call us, or write to us.</p>
-                    <div class="hp-divider" style="margin-top:0;"></div>
-
-                    <div style="display:flex;flex-direction:column;gap:18px;">
-
-                        <div style="display:flex;align-items:flex-start;gap:14px;">
-                            <div class="ct-office-icon">
-                                <i class="fas fa-map-marker-alt" style="color:#2563eb;font-size:.85rem;"></i>
-                            </div>
-                            <div>
-                                <div style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;">Address</div>
-                                <p style="font-size:.82rem;color:#374151;font-weight:500;line-height:1.55;">123 Tech Hub, DHA Phase 5<br>Lahore, Punjab 54000<br>Pakistan</p>
-                            </div>
-                        </div>
-
-                        <div style="display:flex;align-items:flex-start;gap:14px;">
-                            <div class="ct-office-icon">
-                                <i class="fas fa-clock" style="color:#2563eb;font-size:.85rem;"></i>
-                            </div>
-                            <div>
-                                <div style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;">Business Hours</div>
-                                <p style="font-size:.82rem;color:#374151;font-weight:500;line-height:1.55;">Monday - Sunday: 24/7<br>Online Support Available</p>
-                            </div>
-                        </div>
-
-                        <div style="display:flex;align-items:flex-start;gap:14px;">
-                            <div class="ct-office-icon">
-                                <i class="fas fa-globe" style="color:#2563eb;font-size:.85rem;"></i>
-                            </div>
-                            <div>
-                                <div style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;">Languages</div>
-                                <p style="font-size:.82rem;color:#374151;font-weight:500;">English, Urdu, Hindi, Punjabi, Arabic</p>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- Map -->
-                <div style="border-radius:20px;overflow:hidden;border:1.5px solid #e0e7ff;height:260px;box-shadow:0 4px 24px rgba(37,99,235,.06);">
-                    <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3402.036827056658!2d74.35874031543219!3d31.520370681339745!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39190435f40abf6b%3A0x7ab3d12d96dc4b0!2sDHA%20Phase%205%2C%20Lahore%2C%20Punjab%2C%20Pakistan!5e0!3m2!1sen!2s!4v1647123456789!5m2!1sen!2s"
-                        width="100%" height="100%" style="border:0;display:block;"
-                        allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
-                    </iframe>
-                </div>
-
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ FAQ ═══════════════════════════════════════════════════════════ -->
-<section class="py-16" style="background:#fff;">
-    <div style="max-width:760px;margin:0 auto;padding:0 24px;">
-
-        <div class="text-center mb-10 hp-fade">
-            <div class="hp-section-badge mb-3">
-                <i class="fas fa-question-circle" style="color:#2563eb;font-size:.7rem;"></i>
-                Common Questions
-            </div>
-            <h2 class="font-black text-gray-900 mb-2" style="font-size:clamp(1.4rem,3.5vw,2rem);">Frequently Asked Questions</h2>
-            <p style="font-size:.82rem;color:#6b7280;">Get answers to the most common questions about TravelBookingPanel.</p>
-        </div>
-
-        <div class="hp-fade" style="display:flex;flex-direction:column;gap:10px;transition-delay:.1s;">
-
-            @php $faqs = [
-                ['q' => 'Is the Umrah booking module included?',
-                 'a' => '<strong>Yes, absolutely!</strong> The Umrah booking module is fully included in your purchase. You can create complete Umrah packages with Makkah & Madinah hotels, ground transport, flights, and visa assistance. It\'s perfect for Umrah agents serving pilgrims from anywhere in the world.'],
-                ['q' => 'Is Arabic RTL (right-to-left) fully supported?',
-                 'a' => '<strong>Yes, 100%!</strong> Arabic is one of our supported languages with full RTL support. When a customer selects Arabic, the entire portal layout flips to right-to-left — text, navigation, forms, everything. This is essential for serving Middle East markets and Muslim customers worldwide.'],
-                ['q' => 'Can I control prices differently for each currency?',
-                 'a' => '<strong>Yes!</strong> You have full control over pricing per currency. Set different markups for USD, SAR, GBP, EUR, or any supported currency. This lets you charge premium prices in high-income markets while staying competitive in price-sensitive regions.'],
-                ['q' => 'Can I create and sell my own tour packages?',
-                 'a' => '<strong>Absolutely!</strong> The tour module lets you create unlimited custom tour packages. Build group tours with fixed departures or tailor-made itineraries. Add photos, descriptions, inclusions, and set your own prices. Perfect for selling weekend getaways, honeymoon packages, or grand adventures.'],
-                ['q' => 'Is this suitable for Middle East travel agents?',
-                 'a' => '<strong>Designed for it!</strong> With full Arabic RTL support, an Umrah booking module, SAR/AED currency support, and the ability to serve customers in Arabic and other regional languages — this platform is perfect for agents in Saudi Arabia, UAE, Kuwait, Qatar, and the wider Middle East.'],
-                ['q' => 'What about updates and support after purchase?',
-                 'a' => '<strong>Lifetime included!</strong> Your one-time payment includes lifetime updates and 24/7 expert support. We continuously improve the platform with new features, security patches, and enhancements — and you get it all at no extra cost. Our support team is available around the clock to help you succeed.'],
-                ['q' => 'Do I need technical skills to set this up?',
-                 'a' => '<strong>No technical skills needed!</strong> We handle the complete setup for you. Just provide your logo, colors, and domain — and we\'ll have your platform ready in 15 minutes. The admin panel is designed to be simple enough that anyone can manage it without coding knowledge.'],
-                ['q' => 'Is there a money-back guarantee?',
-                 'a' => '<strong>Yes, 30 days!</strong> We offer a 30-day money-back guarantee. If you\'re not completely satisfied with TravelBookingPanel, contact us within 30 days for a full refund. No questions asked. We\'re confident you\'ll love it.'],
-            ]; @endphp
-
-            @foreach($faqs as $faq)
-            <div class="ct-faq-item">
-                <details>
-                    <summary style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;cursor:pointer;">
-                        <span style="font-size:.87rem;font-weight:700;color:#111827;padding-right:14px;">{{ $faq['q'] }}</span>
-                        <i class="fas fa-chevron-down ct-chevron" style="font-size:.72rem;"></i>
-                    </summary>
-                    <div style="padding:0 22px 18px;font-size:.81rem;color:#4b5563;line-height:1.65;">{!! $faq['a'] !!}</div>
-                </details>
-            </div>
+        {{-- Left: channels + next steps --}}
+        <div class="grid content-start gap-5 lg:col-span-5" data-stagger>
+            @foreach($channels as $c)
+            <a href="{{ $c['href'] }}" @if($c['external']) target="_blank" rel="noopener" @endif
+               class="group flex items-center gap-4 rounded-3xl border border-ink/10 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-lift" data-reveal>
+                <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-cream text-ink transition group-hover:bg-ink group-hover:text-brand"><i data-lucide="{{ $c['icon'] }}" class="size-5"></i></span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-xs font-semibold tracking-[0.12em] text-ink/50 uppercase">{{ $c['label'] }}</span>
+                    <span class="mt-0.5 block truncate font-display text-lg font-bold">{{ $c['value'] }}</span>
+                    <span class="block text-sm text-ink/60">{{ $c['text'] }}</span>
+                </span>
+                <i data-lucide="arrow-up-right" class="size-5 shrink-0 text-brand transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+                <span class="sr-only">{{ $c['cta'] }}</span>
+            </a>
             @endforeach
 
-        </div>
+            @if($address)
+            <div class="flex gap-4 rounded-3xl border border-ink/10 bg-white p-5" data-reveal>
+                <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-cream text-ink"><i data-lucide="map-pin" class="size-5"></i></span>
+                <span>
+                    <span class="block text-xs font-semibold tracking-[0.12em] text-ink/50 uppercase">Office</span>
+                    <span class="mt-1 block leading-relaxed whitespace-pre-line">{{ $address }}</span>
+                </span>
+            </div>
+            @endif
 
-        <!-- Still have questions -->
-        <div class="hp-help-card mt-10 hp-fade" style="transition-delay:.15s;">
-            <h3 class="font-black text-gray-900 mb-2" style="font-size:1.15rem;">Still Have Questions?</h3>
-            <p style="font-size:.8rem;color:#6b7280;max-width:340px;margin:0 auto 22px;line-height:1.6;">
-                Get answers to the most common questions about TravelBookingPanel.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="https://wa.me/923207560200?text=Hi, I'm interested in TravelBookingPanel and would like to know more about how to get started. Please let me know the next steps." target="_blank" class="hp-btn-wa">
-                    <i class="fab fa-whatsapp"></i> Chat With Us
-                </a>
-                <a href="{{ route('contact') }}" class="hp-btn-outline">
-                    <i class="fas fa-calendar-check" style="color:#2563eb;"></i> Schedule Demo
-                </a>
+            <div class="rounded-3xl bg-ink p-7 text-white" data-reveal>
+                <h2 class="font-display text-xl font-bold">What happens next?</h2>
+                <ol class="mt-5 grid gap-4">
+                    @foreach(['We read your message and match it to the right specialist.', 'We reply within one business day with answers or a demo slot.', 'You get a clear recommendation — package, modules and timeline.'] as $i => $step)
+                    <li class="flex gap-4 text-sm text-white/75">
+                        <span class="grid size-7 shrink-0 place-items-center rounded-lg font-display text-xs font-extrabold {{ $i === 2 ? 'bg-brand text-ink' : 'bg-white/10 text-brand' }}">0{{ $i + 1 }}</span>
+                        <span class="pt-1">{{ $step }}</span>
+                    </li>
+                    @endforeach
+                </ol>
             </div>
         </div>
 
-    </div>
-</section>
+        {{-- Right: message form --}}
+        <div class="lg:col-span-7" data-reveal>
+            <form action="{{ route('contact.store') }}" method="POST" novalidate data-consult-form
+                  data-success="Thank you! Your message has been sent — we'll reply within one business day."
+                  class="grid gap-5 rounded-[2rem] bg-white p-7 shadow-lift sm:grid-cols-2 sm:p-10">
+                @csrf
+                <div class="sm:col-span-2">
+                    <h2 id="form-title" class="font-display text-3xl font-bold tracking-tight">Send us a message</h2>
+                    <p class="mt-2 text-ink/65">Fields marked <span class="text-brand" aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+                </div>
 
-<!-- ══ TRUST BAR ═════════════════════════════════════════════════════ -->
-<section style="padding:28px 24px;background:#f8fafc;border-top:1px solid #eef2fb;">
-    <div class="max-w-5xl mx-auto">
-        <div class="hp-trust-bar">
-            <div class="hp-trust-item">
-                <div style="width:28px;height:28px;border-radius:8px;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
-                    <i class="fas fa-clock" style="font-size:11px;color:#2563eb;"></i>
+                <div>
+                    <label for="ct-name" class="field-label">Full Name <span class="text-brand" aria-hidden="true">*</span></label>
+                    <input id="ct-name" name="name" type="text" autocomplete="name" required class="field" placeholder="e.g. Ayesha Khan" aria-describedby="ct-name-err">
+                    <p id="ct-name-err" class="field-error" data-error-for="name" aria-live="polite"></p>
                 </div>
-                24/7 Support
-            </div>
-            <div class="hp-trust-item">
-                <div style="width:28px;height:28px;border-radius:8px;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
-                    <i class="fas fa-reply" style="font-size:11px;color:#2563eb;"></i>
+                <div>
+                    <label for="ct-email" class="field-label">Email <span class="text-brand" aria-hidden="true">*</span></label>
+                    <input id="ct-email" name="email" type="email" autocomplete="email" required class="field" placeholder="you@yourcompany.com" aria-describedby="ct-email-err">
+                    <p id="ct-email-err" class="field-error" data-error-for="email" aria-live="polite"></p>
                 </div>
-                Instant Reply
-            </div>
-            <div class="hp-trust-item">
-                <div style="width:28px;height:28px;border-radius:8px;background:#dcfce7;display:flex;align-items:center;justify-content:center;">
-                    <i class="fab fa-whatsapp" style="font-size:11px;color:#16a34a;"></i>
+                <div>
+                    <label for="ct-phone" class="field-label">Phone / WhatsApp</label>
+                    <input id="ct-phone" name="phone" type="tel" autocomplete="tel" class="field" placeholder="Optional">
                 </div>
-                WhatsApp Ready
-            </div>
-            <div class="hp-trust-item">
-                <div style="width:28px;height:28px;border-radius:8px;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
-                    <i class="fas fa-users" style="font-size:11px;color:#2563eb;"></i>
+                <div>
+                    <label for="ct-service" class="field-label">Topic</label>
+                    <div class="relative">
+                        <select id="ct-service" name="service" class="field cursor-pointer appearance-none pr-10">
+                            <option value="">Select a topic</option>
+                            @foreach($topics as $t)<option @selected(request('topic') === $t)>{{ $t }}</option>@endforeach
+                        </select>
+                        <i data-lucide="chevron-down" class="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink/50"></i>
+                    </div>
                 </div>
-                Expert Team
-            </div>
-            <div class="hp-trust-item">
-                <div style="width:28px;height:28px;border-radius:8px;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
-                    <i class="fas fa-shield-alt" style="font-size:11px;color:#2563eb;"></i>
+                <div class="sm:col-span-2">
+                    <label for="ct-subject" class="field-label">Subject <span class="text-brand" aria-hidden="true">*</span></label>
+                    <input id="ct-subject" name="subject" type="text" required class="field" placeholder="How can we help?" aria-describedby="ct-subject-err">
+                    <p id="ct-subject-err" class="field-error" data-error-for="subject" aria-live="polite"></p>
                 </div>
-                30-Day Guarantee
-            </div>
+                <div class="sm:col-span-2">
+                    <label for="ct-message" class="field-label">Message <span class="text-brand" aria-hidden="true">*</span></label>
+                    <textarea id="ct-message" name="message" rows="5" required maxlength="5000" class="field resize-y" placeholder="Tell us about your business and what you need…" aria-describedby="ct-message-err"></textarea>
+                    <p id="ct-message-err" class="field-error" data-error-for="message" aria-live="polite"></p>
+                </div>
+
+                <div class="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-xs text-ink/55">We'll only use your details to reply to this message.</p>
+                    <button type="submit" class="btn btn-lg btn-primary w-full sm:w-auto" data-magnetic>
+                        <span class="btn-label inline-flex items-center gap-2">Send Message <i data-lucide="send" class="size-4"></i></span>
+                    </button>
+                </div>
+                <p data-form-status role="status" aria-live="polite"
+                   class="hidden rounded-xl px-4 py-3 text-sm font-semibold sm:col-span-2 data-[state=success]:block data-[state=success]:bg-ink data-[state=success]:text-white data-[state=error]:block data-[state=error]:border data-[state=error]:border-brand data-[state=error]:bg-cream"></p>
+            </form>
         </div>
     </div>
 </section>
 
-<!-- ══ BOTTOM CTA STRIP ══════════════════════════════════════════════ -->
-<section class="ct-cta-strip">
-    <div class="ct-cta-glow"></div>
-    <div style="max-width:680px;margin:0 auto;text-align:center;position:relative;z-index:1;">
-        <h2 class="font-black text-white mb-3" style="font-size:clamp(1.4rem,3.5vw,2rem);">Ready to Get Started?</h2>
-        <p style="font-size:.88rem;color:#bfdbfe;margin-bottom:24px;line-height:1.6;">
-            Join 500+ travel businesses who launched their OTA platform with us.
-        </p>
-        <a href="{{ route('contact') }}" class="ct-cta-btn">
-            <i class="fas fa-layer-group" style="font-size:.85rem;"></i>
-            Pricing & Packages
-        </a>
+{{-- ===== FAQ (shared with homepage) ===== --}}
+@include('pages.home.faq', ['site' => $site, 'faqCta' => false])
+
+{{-- ===== CTA ===== --}}
+<section class="bg-white py-20 lg:py-24" aria-labelledby="contact-cta-title">
+    <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="relative overflow-hidden rounded-[2rem] bg-ink px-7 py-12 text-white sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10" data-reveal>
+            <div class="pointer-events-none absolute -right-20 -bottom-36 hidden size-60 rounded-full bg-brand xl:block" aria-hidden="true"></div>
+            <div class="relative max-w-2xl">
+                <p class="eyebrow text-white/60">Pricing</p>
+                <h2 id="contact-cta-title" class="mt-4 font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">One-time purchase. Full source code.</h2>
+                <p class="mt-3 text-white/65">Compare {{ implode(', ', array_column($site['plans'], 'name')) }} — every package is 20% off.</p>
+            </div>
+            <div class="relative mt-8 flex shrink-0 flex-col gap-3 sm:flex-row lg:mt-0 xl:mr-28">
+                <a href="{{ route('home') }}#pricing" class="btn btn-lg btn-primary" data-magnetic>View pricing <i data-lucide="arrow-right" class="btn-arrow size-5"></i></a>
+                <a href="{{ route('home') }}#compare" class="btn btn-lg btn-ghost-light">Compare packages</a>
+            </div>
+        </div>
     </div>
 </section>
-
-<script>
-    /* ===== Contact form (AJAX submit) ===== */
-    (function() {
-        const form = document.getElementById('ctContactForm');
-        if (!form) return;
-        const msg = document.getElementById('ctFormMsg');
-        const btn = form.querySelector('button[type="submit"]');
-        const btnText = form.querySelector('.ct-submit-text');
-
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            btn.disabled = true;
-            btnText.textContent = 'Sending…';
-            msg.style.display = 'none';
-
-            fetch('{{ route('contact.store') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || form.querySelector('input[name="_token"]').value,
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    name: form.name.value.trim(),
-                    email: form.email.value.trim(),
-                    phone: form.phone.value.trim(),
-                    service: form.service.value,
-                    subject: form.subject.value.trim(),
-                    message: form.message.value.trim()
-                })
-            })
-            .then(r => r.json().then(data => ({ ok: r.ok, data })))
-            .then(({ ok, data }) => {
-                msg.style.display = 'block';
-                if (ok && data.success) {
-                    msg.textContent = data.message;
-                    msg.className = 'ct-form-msg is-ok';
-                    form.reset();
-                } else {
-                    const firstError = data.errors ? Object.values(data.errors)[0]?.[0] : null;
-                    msg.textContent = firstError || data.message || 'Something went wrong. Please try again.';
-                    msg.className = 'ct-form-msg is-err';
-                }
-            })
-            .catch(() => {
-                msg.style.display = 'block';
-                msg.textContent = 'Something went wrong. Please try again.';
-                msg.className = 'ct-form-msg is-err';
-            })
-            .finally(() => {
-                btn.disabled = false;
-                btnText.textContent = 'Send Message';
-            });
-        });
-    })();
-
-    /* ===== Scroll Fade Animations ===== */
-    (function() {
-        const obs = new IntersectionObserver(entries => {
-            entries.forEach(e => {
-                if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
-            });
-        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-        document.querySelectorAll('.hp-fade').forEach(el => obs.observe(el));
-    })();
-</script>
-
 @endsection

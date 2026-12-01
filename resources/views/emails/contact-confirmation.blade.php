@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Message Received - Younas Dev</title>
+    <title>Message Received - {{ config('app.name') }}</title>
     <style>
         * {
             margin: 0;
@@ -166,7 +166,7 @@
     <div class="email-container">
         <!-- Header -->
         <div class="header">
-            <h1>Younas Dev</h1>
+            <h1>{{ config('app.name') }}</h1>
             <p>Laravel & Web Development Expert</p>
         </div>
         
@@ -220,13 +220,12 @@
         
         <!-- Footer -->
         <div class="footer">
-            <h3>Younas Dev</h3>
-            <p>Laravel Expert | Web Developer | API Specialist</p>
+            <h3>{{ config('app.name') }}</h3>
+            <p>White-label travel booking technology</p>
             
             <div class="contact-info">
-                <p><strong>📧 Email:</strong> hello@younasdev.com</p>
-                <p><strong>🌐 Website:</strong> www.younasdev.com</p>
-                <p><strong>💼 LinkedIn:</strong> linkedin.com/in/younasdev</p>
+                @if($replyEmail = \App\Models\Setting::getValue('contact_email', 'contact'))<p><strong>📧 Email:</strong> {{ $replyEmail }}</p>@endif
+                <p><strong>🌐 Website:</strong> {{ preg_replace('#^https?://#', '', url('/')) }}</p>
             </div>
             
             <p style="margin-top: 20px; font-size: 12px; opacity: 0.7;">

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Contact Message - Younas Dev</title>
+    <title>New Contact Message - {{ config('app.name') }}</title>
     <style>
         * {
             margin: 0;
@@ -223,7 +223,7 @@
         
         <!-- Content -->
         <div class="content">
-            <p><strong>Hello Younas,</strong></p>
+            <p><strong>Hello team,</strong></p>
             <p>You have received a new contact message through your website. Here are the details:</p>
             
             <!-- Client Information -->
@@ -278,17 +278,14 @@
             <!-- Quick Actions -->
             <div class="actions">
                 <h4>⚡ Quick Actions</h4>
-                <a href="mailto:{{ $contact->email }}?subject=Re: {{ $contact->subject }}&body=Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your message regarding {{ $contact->subject }}. I have reviewed your requirements and would like to discuss your project further.%0D%0A%0D%0ABest regards,%0D%0AYounas Dev" class="btn">
+                <a href="mailto:{{ $contact->email }}?subject=Re: {{ $contact->subject }}&body=Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your message regarding {{ $contact->subject }}. I have reviewed your requirements and would like to discuss your project further.%0D%0A%0D%0ABest regards,%0D%0A{{ config('app.name') }}" class="btn">
                     📧 Reply Now
                 </a>
                 @if($contact->service)
-                <a href="mailto:{{ $contact->email }}?subject=Quote for {{ $contact->service }}&body=Hello {{ $contact->name }},%0D%0A%0D%0AI would be happy to provide you with a detailed quote for {{ $contact->service }}. Let me prepare a proposal for you.%0D%0A%0D%0ABest regards,%0D%0AYounas Dev" class="btn">
+                <a href="mailto:{{ $contact->email }}?subject=Quote for {{ $contact->service }}&body=Hello {{ $contact->name }},%0D%0A%0D%0AI would be happy to provide you with a detailed quote for {{ $contact->service }}. Let me prepare a proposal for you.%0D%0A%0D%0ABest regards,%0D%0A{{ config('app.name') }}" class="btn">
                     💰 Send Quote
                 </a>
                 @endif
-                <a href="https://calendly.com/younasdev" class="btn" target="_blank">
-                    📅 Schedule Call
-                </a>
             </div>
             
             <p style="margin-top: 20px;">

@@ -44,7 +44,7 @@
                             </a></li>
                         </ul>
                     </div>
-                    <a href="mailto:{{ $contact->email }}?subject=Re: {{ $contact->subject }}&body=Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your message regarding {{ $contact->subject }}. I have reviewed your requirements and would like to discuss your project further.%0D%0A%0D%0ABest regards,%0D%0AYounas Dev" 
+                    <a href="mailto:{{ $contact->email }}?subject=Re: {{ $contact->subject }}&body=Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your message regarding {{ $contact->subject }}. I have reviewed your requirements and would like to discuss your project further.%0D%0A%0D%0ABest regards,%0D%0A{{ config('app.name') }}" 
                        class="btn btn-primary modern-btn">
                         <i class="bi bi-reply"></i> Reply Now
                     </a>
@@ -148,12 +148,9 @@
                             <a href="mailto:{{ $contact->email }}" class="btn btn-outline-primary btn-sm modern-btn">
                                 <i class="bi bi-envelope me-2"></i>Send Email
                             </a>
-                            <a href="mailto:{{ $contact->email }}?subject=Quote for {{ $contact->service }}&body=Hello {{ $contact->name }},%0D%0A%0D%0AI would be happy to provide you with a detailed quote for {{ $contact->service }}. Let me prepare a proposal for you.%0D%0A%0D%0ABest regards,%0D%0AYounas Dev" 
+                            <a href="mailto:{{ $contact->email }}?subject=Quote for {{ $contact->service }}&body=Hello {{ $contact->name }},%0D%0A%0D%0AI would be happy to provide you with a detailed quote for {{ $contact->service }}. Let me prepare a proposal for you.%0D%0A%0D%0ABest regards,%0D%0A{{ config('app.name') }}" 
                                class="btn btn-outline-success btn-sm modern-btn">
                                 <i class="bi bi-calculator me-2"></i>Send Quote
-                            </a>
-                            <a href="https://calendly.com/younasdev" target="_blank" class="btn btn-outline-info btn-sm modern-btn">
-                                <i class="bi bi-calendar-event me-2"></i>Schedule Call
                             </a>
                         </div>
                     </div>
@@ -326,19 +323,19 @@ function getPriority($service, $createdAt) {
 const templates = {
     acknowledgment: {
         subject: "Re: {{ $contact->subject }}",
-        body: "Hello {{ $contact->name }},%0D%0A%0D%0AThank you for reaching out to me regarding {{ $contact->subject }}. I have received your message and will review your requirements carefully.%0D%0A%0D%0AI will get back to you within 24 hours with a detailed response and next steps.%0D%0A%0D%0ABest regards,%0D%0AYounas Dev%0D%0ALaravel Expert & Web Developer"
+        body: "Hello {{ $contact->name }},%0D%0A%0D%0AThank you for reaching out to me regarding {{ $contact->subject }}. I have received your message and will review your requirements carefully.%0D%0A%0D%0AI will get back to you within 24 hours with a detailed response and next steps.%0D%0A%0D%0ABest regards,%0D%0A{{ config('app.name') }}%0D%0ALaravel Expert & Web Developer"
     },
     quote_request: {
         subject: "Quote for {{ $contact->service ?? 'Your Project' }}",
-        body: "Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your interest in my services for {{ $contact->service ?? 'your project' }}.%0D%0A%0D%0ATo provide you with an accurate quote, I'll need to understand your requirements better. Could we schedule a brief call this week to discuss:%0D%0A%0D%0A• Project scope and timeline%0D%0A• Technical requirements%0D%0A• Budget expectations%0D%0A• Any specific challenges%0D%0A%0D%0APlease let me know your availability, and I'll send you a detailed proposal.%0D%0A%0D%0ABest regards,%0D%0AYounas Dev"
+        body: "Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your interest in my services for {{ $contact->service ?? 'your project' }}.%0D%0A%0D%0ATo provide you with an accurate quote, I'll need to understand your requirements better. Could we schedule a brief call this week to discuss:%0D%0A%0D%0A• Project scope and timeline%0D%0A• Technical requirements%0D%0A• Budget expectations%0D%0A• Any specific challenges%0D%0A%0D%0APlease let me know your availability, and I'll send you a detailed proposal.%0D%0A%0D%0ABest regards,%0D%0A{{ config('app.name') }}"
     },
     schedule_call: {
         subject: "Let's Schedule a Call - {{ $contact->subject }}",
-        body: "Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your message about {{ $contact->subject }}. I'd love to discuss your project in detail.%0D%0A%0D%0APlease book a convenient time for a call using my calendar link:%0D%0Ahttps://calendly.com/younasdev%0D%0A%0D%0ADuring our call, we can discuss:%0D%0A• Your specific requirements%0D%0A• Timeline and milestones%0D%0A• Technical approach%0D%0A• Investment and next steps%0D%0A%0D%0ALooking forward to speaking with you!%0D%0A%0D%0ABest regards,%0D%0AYounas Dev"
+        body: "Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your message about {{ $contact->subject }}. I'd love to discuss your project in detail.%0D%0A%0D%0APlease reply with a few times that work for you.%0D%0A%0D%0ADuring our call, we can discuss:%0D%0A• Your specific requirements%0D%0A• Timeline and milestones%0D%0A• Technical approach%0D%0A• Investment and next steps%0D%0A%0D%0ALooking forward to speaking with you!%0D%0A%0D%0ABest regards,%0D%0A{{ config('app.name') }}"
     },
     more_info: {
         subject: "Re: {{ $contact->subject }} - Need More Details",
-        body: "Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your inquiry regarding {{ $contact->subject }}.%0D%0A%0D%0ATo provide you with the best solution, I need a bit more information:%0D%0A%0D%0A• What's your current setup/platform?%0D%0A• What's your timeline for this project?%0D%0A• Do you have any specific technical requirements?%0D%0A• What's your budget range for this project?%0D%0A%0D%0AOnce I have these details, I can provide you with a comprehensive proposal and timeline.%0D%0A%0D%0ABest regards,%0D%0AYounas Dev"
+        body: "Hello {{ $contact->name }},%0D%0A%0D%0AThank you for your inquiry regarding {{ $contact->subject }}.%0D%0A%0D%0ATo provide you with the best solution, I need a bit more information:%0D%0A%0D%0A• What's your current setup/platform?%0D%0A• What's your timeline for this project?%0D%0A• Do you have any specific technical requirements?%0D%0A• What's your budget range for this project?%0D%0A%0D%0AOnce I have these details, I can provide you with a comprehensive proposal and timeline.%0D%0A%0D%0ABest regards,%0D%0A{{ config('app.name') }}"
     }
 };
 

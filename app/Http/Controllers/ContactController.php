@@ -90,11 +90,11 @@ class ContactController extends Controller
             try {
                 Mail::to(config('mail.contact_notification') ?: config('mail.from.address'))->send(new ContactNotification($contact));
                 $emailsSent++;
-                Log::info('Notification email sent successfully', ['to' => 'hello@younasdev.com']);
+                Log::info('Notification email sent successfully', ['to' => config('mail.contact_notification') ?: config('mail.from.address')]);
             } catch (\Exception $e) {
                 $errors[] = 'Admin notification failed: ' . $e->getMessage();
                 Log::error('Admin notification email failed', [
-                    'to' => 'hello@younasdev.com',
+                    'to' => config('mail.contact_notification') ?: config('mail.from.address'),
                     'error' => $e->getMessage(),
                     'trace' => $e->getTraceAsString()
                 ]);
@@ -146,7 +146,7 @@ class ContactController extends Controller
     {
         try {
             Mail::raw('This is a test email from Laravel using Resend.', function ($message) {
-                $message->to('hm.younas22@gmail.com')
+                $message->to(config('mail.contact_notification') ?: config('mail.from.address'))
                         ->subject('Test Email - Laravel Resend Integration');
             });
 

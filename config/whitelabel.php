@@ -50,7 +50,7 @@ return [
     // Section 12 — one-time pricing in USD (20% off)
     'plans' => [
         [
-            'name' => 'Launch Suite', 'was' => 1599, 'price' => 1279, 'popular' => false,
+            'name' => 'Starter', 'was' => 1599, 'price' => 1279, 'popular' => false,
             'tagline' => 'Everything to launch a branded B2C travel website.',
             'features' => ['Core Travel Modules', 'Flight Booking', 'Hotel Booking', 'Tours', 'Visa', 'Customer Website', 'Admin Dashboard',
                            'White-Label Branding', 'Responsive Design', 'Full Source Code', 'Standard Installation', 'Basic Support'],
@@ -58,7 +58,7 @@ return [
         [
             'name' => 'Agency Pro', 'was' => 2999, 'price' => 2399, 'popular' => true,
             'tagline' => 'For agencies selling B2C and B2B in multiple markets.',
-            'features' => ['Everything in Launch Suite', 'Agent Panel', 'Arabic RTL', 'Multi-Language', 'Multi-Currency', 'Advanced Markup Control',
+            'features' => ['Everything in Starter', 'Agent Panel', 'Arabic RTL', 'Multi-Language', 'Multi-Currency', 'Advanced Markup Control',
                            'Lifetime Updates', 'Custom Branding', 'Priority Deployment', 'Priority Support'],
         ],
         [
@@ -136,7 +136,7 @@ return [
         ['q' => 'Do you provide customization?',
          'a' => 'Yes. Because you receive the source code you can customize everything, and our team also offers customization services. Enterprise Plus includes full customization rights.'],
         ['q' => 'What technical support is included?',
-         'a' => 'Launch Suite includes basic support, Agency Pro includes priority support, and Enterprise Plus includes dedicated chat support and technical assistance.'],
+         'a' => 'Starter includes basic support, Agency Pro includes priority support, and Enterprise Plus includes dedicated chat support and technical assistance.'],
     ],
 
     // Section 11 — verified customer testimonials only. Leave empty until approved stories are available.

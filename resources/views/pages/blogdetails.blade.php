@@ -566,15 +566,15 @@
 
                         <!-- 3 Plan Tiles -->
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-6">
-                            <!-- Launch Suite -->
+                            <!-- Starter -->
                             <div style="background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:16px 12px;text-align:center;">
                                 <div style="font-size:.6rem;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">
                                     <i class="fas fa-rocket mr-1"></i>Starter
                                 </div>
-                                <div style="font-size:.82rem;font-weight:800;color:#fff;margin-bottom:2px;">Launch Suite</div>
+                                <div style="font-size:.82rem;font-weight:800;color:#fff;margin-bottom:2px;">Starter</div>
                                 <div style="font-size:1.4rem;font-weight:900;color:#fbbf24;line-height:1.1;">$1,599</div>
                                 <div style="font-size:.6rem;color:rgba(255,255,255,.55);margin-bottom:10px;">one-time</div>
-                                <a href="https://wa.me/923207560200?text=Hi! I'm interested in the Launch Suite plan ($1,599) for TravelBookingPanel." target="_blank"
+                                <a href="https://wa.me/923207560200?text=Hi! I'm interested in the Starter plan ($1,599) for TravelBookingPanel." target="_blank"
                                    style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:7px;font-size:.68rem;font-weight:700;text-decoration:none;transition:background .18s;">
                                     <i class="fab fa-whatsapp" style="color:#4ade80;"></i>Get Now
                                 </a>
