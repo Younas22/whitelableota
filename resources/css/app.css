@@ -6,3 +6,170 @@
 @source '../**/*.js';
 
 /* ── WhiteLabelOTA brand tokens ─────────────────────────────────────────
+   Exactly three brand colours: charcoal (ink), orange (brand), cream.
+   White is the page surface. */
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --color-ink: #242424;
+    --color-brand: #FF873D;
+    --color-cream: #F5F0E8;
+
+    --shadow-soft: 0 1px 2px rgb(36 36 36 / 0.06), 0 8px 24px -12px rgb(36 36 36 / 0.18);
+    --shadow-lift: 0 2px 4px rgb(36 36 36 / 0.06), 0 24px 48px -20px rgb(36 36 36 / 0.32);
+    --shadow-brand: 0 10px 24px -10px rgb(255 135 61 / 0.7);
+
+    --animate-float: float 7s ease-in-out infinite;
+    --animate-dash: dash 2.6s linear infinite;
+    --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    @keyframes dash {
+        to { stroke-dashoffset: -40; }
+    }
+    @keyframes pulse-ring {
+        0% { transform: scale(0.8); opacity: 0.7; }
+        100% { transform: scale(2.2); opacity: 0; }
+    }
+}
+
+@layer base {
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+    }
+    ::selection { background: var(--color-brand); color: var(--color-ink); }
+}
+
+@layer components {
+    /* Buttons — three tiers of emphasis, shared states */
+    .btn {
+        @apply relative inline-flex items-center justify-center gap-2 rounded-xl font-sans font-semibold whitespace-nowrap
+               transition-[transform,box-shadow,background-color,color,border-color] duration-200 ease-out select-none
+               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2
+               disabled:pointer-events-none disabled:opacity-50 cursor-pointer;
+    }
+    .btn-lg { @apply px-7 py-4 text-base; }
+    .btn-md { @apply px-5 py-3 text-sm; }
+    .btn-sm { @apply px-4 py-2 text-sm rounded-lg; }
+
+    .btn-primary {
+        @apply bg-brand text-ink shadow-brand hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 active:shadow-none;
+    }
+    .btn-secondary {
+        @apply border-[1.5px] border-ink bg-white text-ink hover:-translate-y-0.5 hover:border-brand hover:text-ink hover:shadow-soft active:translate-y-0;
+    }
+    .btn-dark {
+        @apply bg-ink text-white hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0;
+    }
+    .btn-ghost-light {
+        @apply border-[1.5px] border-white/30 text-white hover:border-brand hover:text-brand;
+    }
+    .btn .btn-arrow { @apply transition-transform duration-200; }
+    .btn:hover .btn-arrow { @apply translate-x-1; }
+    .btn[data-loading] { @apply pointer-events-none; }
+    .btn[data-loading] .btn-label { @apply opacity-0; }
+    .btn[data-loading]::after {
+        content: '';
+        @apply absolute size-5 animate-spin rounded-full border-2 border-current border-t-transparent;
+    }
+
+    /* Text */
+    .eyebrow { @apply inline-flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ink/60; }
+    .eyebrow::before { content: ''; @apply block h-px w-6 bg-brand; }
+    .section-title { @apply font-display text-[2rem] leading-[1.1] font-bold tracking-tight text-ink sm:text-[2.6rem] lg:text-5xl; }
+    .section-lead { @apply mt-5 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg; }
+
+    /* Navigation underline */
+    .nav-link { @apply relative py-2 text-[0.94rem] font-medium text-ink/80 transition-colors hover:text-ink; }
+    .nav-link::after {
+        content: '';
+        @apply absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-brand transition-transform duration-300;
+    }
+    .nav-link:hover::after, .nav-link[aria-expanded='true']::after { @apply scale-x-100; }
+
+    /* Form fields */
+    .field-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+    .field {
+        @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink/40
+               transition focus:border-ink focus:outline-none focus:ring-4 focus:ring-brand/25
+               aria-[invalid=true]:border-brand aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-brand/20;
+    }
+    .field-error { @apply mt-1.5 hidden text-xs font-semibold text-ink; }
+    .field-error:not(:empty) { @apply flex items-center gap-1.5; }
+    .field-error:not(:empty)::before { content: ''; @apply block size-1.5 shrink-0 rounded-full bg-brand; }
+
+    /* Mock UI helpers */
+    .mock-bar { @apply h-2 rounded-full bg-ink/10; }
+    .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1 text-xs font-semibold text-ink; }
+}
+
+/* Scroll reveal — only hidden when JS has opted the page in */
+.js-motion [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+.js-motion [data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* Pointer parallax / tilt targets get a smooth return */
+[data-depth], [data-tilt], [data-magnetic] { transition: transform .35s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+
+/* Cursor accent (desktop, fine pointer only) */
+.cursor-dot {
+    position: fixed; top: 0; left: 0; z-index: 100; pointer-events: none;
+    width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 9999px;
+    border: 1.5px solid var(--color-brand);
+    transition: width .2s, height .2s, margin .2s, background-color .2s, opacity .2s;
+    opacity: 0;
+}
+.cursor-dot.is-active { opacity: 1; }
+.cursor-dot.is-hover { width: 48px; height: 48px; margin: -24px 0 0 -24px; background-color: rgb(255 135 61 / .12); }
+
+/* FAQ accordion */
+.faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.faq-panel > div { overflow: hidden; }
+h3:has([aria-expanded='true']) + .faq-panel { grid-template-rows: 1fr; }
+[aria-expanded='true'] .faq-icon { transform: rotate(45deg); background: var(--color-brand); }
+
+/* Horizontal scrollers without visible scrollbar */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .js-motion [data-reveal] { opacity: 1; transform: none; transition: none; }
+    .animate-float, .animate-dash, .animate-pulse-ring { animation: none !important; }
+}
+
+/* ── Legacy blog / blog-detail page styles (pages/blog*.blade.php) ── */
+/* Blog Card Styles */
+.blog-card { transition: all 0.4s ease; overflow: hidden; }
+.blog-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,.15); }
+.blog-card img { transition: transform 0.4s ease; }
+.blog-card:hover img { transform: scale(1.05); }
+.blog-excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.category-badge { position: absolute; top: 1rem; left: 1rem; z-index: 10; }
+.load-more-btn { transition: all 0.3s ease; }
+.load-more-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(59,130,246,.3); }
+.search-bar:focus { box-shadow: 0 10px 25px rgba(59,130,246,.1); }
+.category-filter { transition: all 0.3s ease; }
+.category-filter:hover, .category-filter.active { background: #3b82f6; color: white; }
+@media (max-width: 768px) { .blog-grid { grid-template-columns: 1fr; } }
+@media (min-width: 769px) and (max-width: 1024px) { .blog-grid { grid-template-columns: repeat(2,1fr); } }
+@media (min-width: 1025px) { .blog-grid { grid-template-columns: repeat(3,1fr); } }
+
+/* Blog content */
+.blog-content h2 { font-size: 1.75rem; font-weight: 700; color: #1e3a8a; margin: 2rem 0 1rem; }
+.blog-content h3 { font-size: 1.5rem; font-weight: 600; color: #3b82f6; margin: 1.5rem 0 .75rem; }
+.blog-content ul, .blog-content ol { margin-bottom: 1.5rem; padding-left: 2rem; }
+.blog-content li { margin-bottom: .75rem; line-height: 1.7; color: #374151; font-size: 1.1rem; }
+.blog-content blockquote { border-left: 4px solid #3b82f6; background: #f8fafc; padding: 1.5rem; margin: 2rem 0; border-radius: .5rem; font-style: italic; color: #475569; }
+.share-btn { transition: all .3s ease; }
+.share-btn:hover { transform: translateY(-2px); }
+.related-card { transition: all .3s ease; }
+.related-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,.1); }

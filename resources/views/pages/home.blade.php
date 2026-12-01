@@ -1,4 +1,21 @@
 @extends('common.layout')
 @section('content')
-    {{-- Front page intentionally left blank — design will be added later. --}}
+    {{-- Section 01 (announcement bar + navigation) lives in common/header.blade.php,
+         Section 18 (footer) in common/footer.blade.php. --}}
+    @include('pages.home.hero')
+    @include('pages.home.stats')
+    @include('pages.home.suppliers')
+    @include('pages.home.modules')
+    @include('pages.home.panels')
+    @include('pages.home.mobile')
+    @include('pages.home.why')
+    @include('pages.home.ecosystem')
+    @include('pages.home.how-it-works')
+    @include('pages.home.stories')
+    @include('pages.home.pricing')
+    @include('pages.home.compare')
+    @include('pages.home.consultation')
+    @include('pages.home.blog')
+    @include('pages.home.faq')
+    @include('pages.home.final-cta')
 @endsection

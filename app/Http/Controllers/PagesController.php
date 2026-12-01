@@ -22,12 +22,40 @@ class PagesController extends Controller
         ];
     }
 
-    // Front page — intentionally blank for now (design comes later).
     public function home()
     {
-        $seo = $this->seo(config('app.name'));
-        $schema = [];
-        return view('pages.home', compact('seo', 'schema'));
+        $seo = $this->seo(
+            'WhiteLabelOTA — White-Label Travel Booking Platform for Travel Businesses',
+            'Launch your own branded travel booking platform with flight, hotel, tour, Umrah and visa modules, admin, agent and customer panels, global supplier APIs and full source code. One-time purchase.'
+        );
+
+        $site = config('whitelabel');
+
+        $schema = [
+            'organization' => [
+                '@context' => 'https://schema.org',
+                '@type'    => 'Organization',
+                'name'     => config('app.name'),
+                'url'      => url('/'),
+            ],
+            'faq' => [
+                '@context'   => 'https://schema.org',
+                '@type'      => 'FAQPage',
+                'mainEntity' => array_map(fn ($f) => [
+                    '@type' => 'Question',
+                    'name'  => $f['q'],
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+                ], $site['faqs']),
+            ],
+        ];
+
+        $posts = BlogPost::with('category')
+            ->where('status', 'published')
+            ->latest('published_at')
+            ->limit(3)
+            ->get();
+
+        return view('pages.home', compact('seo', 'schema', 'site', 'posts'));
     }
 
     public function contact()

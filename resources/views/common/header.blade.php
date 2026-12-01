@@ -1,8 +1,40 @@
 @php
-    $siteLogo = \App\Models\Setting::getValue('business_logo', 'branding');
-    $siteLogoUrl = $siteLogo ? asset('public/' . $siteLogo) : asset('public/assets/images/tbp.webp');
     $siteFavicon = \App\Models\Setting::getValue('favicon', 'branding');
     $siteFaviconUrl = $siteFavicon ? asset('public/' . $siteFavicon) : asset('public/assets/images/favicon.png');
+
+    // Vite build (public/build/manifest.json) — the site is served from the project root,
+    // so asset URLs need the public/ prefix.
+    $manifestPath = public_path('build/manifest.json');
+    $manifest = file_exists($manifestPath) ? json_decode(file_get_contents($manifestPath), true) : [];
+    $appCss = $manifest['resources/css/app.css']['file'] ?? null;
+    $appJs = $manifest['resources/js/app.js']['file'] ?? null;
+
+    $home = route('home');
+    $nav = [
+        ['label' => 'Platform', 'menu' => [
+            ['icon' => 'plane',       'title' => 'Flight Booking Engine', 'text' => 'GDS & NDC fares, PNR, ticketing',      'href' => $home . '#platform'],
+            ['icon' => 'hotel',       'title' => 'Hotel Booking Engine',  'text' => 'Global inventory & instant vouchers',  'href' => $home . '#platform'],
+            ['icon' => 'map',         'title' => 'Tour Management',       'text' => 'Packages, departures & itineraries',   'href' => $home . '#platform'],
+            ['icon' => 'moon-star',   'title' => 'Umrah Management',      'text' => 'Packages, groups & documents',         'href' => $home . '#platform'],
+            ['icon' => 'file-check-2','title' => 'Visa Processing',       'text' => 'Applications, status & documents',     'href' => $home . '#platform'],
+            ['icon' => 'smartphone',  'title' => 'Mobile App',            'text' => 'Your brand on iOS & Android',          'href' => $home . '#mobile'],
+        ]],
+        ['label' => 'Solutions', 'menu' => [
+            ['icon' => 'store',           'title' => 'Customer Website', 'text' => 'Branded B2C booking storefront',   'href' => $home . '#solutions'],
+            ['icon' => 'layout-dashboard','title' => 'Admin Panel',      'text' => 'Run the whole business',           'href' => $home . '#solutions'],
+            ['icon' => 'briefcase',       'title' => 'Agent Panel',      'text' => 'B2B bookings & markups',           'href' => $home . '#solutions'],
+            ['icon' => 'user-round',      'title' => 'Customer Panel',   'text' => 'Bookings, history & profile',      'href' => $home . '#solutions'],
+        ]],
+        ['label' => 'Integrations', 'href' => $home . '#integrations'],
+        ['label' => 'Pricing',      'href' => $home . '#pricing'],
+        ['label' => 'Resources', 'menu' => [
+            ['icon' => 'layers',  'title' => 'Blog',          'text' => 'Guides & travel-tech insights', 'href' => route('blog')],
+            ['icon' => 'compass', 'title' => 'How It Works',  'text' => 'From idea to launch',           'href' => $home . '#how-it-works'],
+            ['icon' => 'sparkles','title' => 'FAQ',           'text' => 'Answers to common questions',   'href' => $home . '#faq'],
+        ]],
+        ['label' => 'About Us', 'href' => $home . '#about'],
+        ['label' => 'Contact',  'href' => route('contact')],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -10,118 +42,132 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $seo['title'] ?? config('app.name') }}</title>
-    <meta name="title" content="{{ $seo['title'] ?? '' }}">
     <meta name="description" content="{{ $seo['description'] ?? '' }}">
-    <meta name="keywords" content="{{ $seo['keywords'] ?? '' }}">
-    <meta property="og:title" content="{{ $seo['title'] ?? '' }}">
+    @if(!empty($seo['keywords']))<meta name="keywords" content="{{ $seo['keywords'] }}">@endif
+    <meta property="og:title" content="{{ $seo['title'] ?? config('app.name') }}">
     <meta property="og:description" content="{{ $seo['description'] ?? '' }}">
     <meta property="og:image" content="{{ $seo['image'] ?? '' }}">
-    <meta property="og:url" content="{{ $seo['url'] ?? '' }}">
+    <meta property="og:url" content="{{ $seo['url'] ?? url()->current() }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ config('app.name') }}">
-    <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $seo['title'] ?? '' }}">
-    <meta name="twitter:description" content="{{ $seo['description'] ?? '' }}">
-    <meta name="twitter:image" content="{{ $seo['image'] ?? '' }}">
+    <meta name="theme-color" content="#242424">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}">
+    <link rel="icon" type="image/png" href="{{ $siteFaviconUrl }}">
 
     @if(isset($schema))
         @foreach($schema as $schemaBlock)
             @continue(empty($schemaBlock))
-            @if(array_is_list($schemaBlock))
-                @foreach($schemaBlock as $schemaItem)
-                    @continue(empty($schemaItem))
-                    <script type="application/ld+json">
-                        {!! json_encode($schemaItem, JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) !!}
-                    </script>
-                @endforeach
-            @else
-                <script type="application/ld+json">
-                    {!! json_encode($schemaBlock, JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) !!}
-                </script>
-            @endif
+            @foreach(array_is_list($schemaBlock) ? $schemaBlock : [$schemaBlock] as $schemaItem)
+                @continue(empty($schemaItem))
+                <script type="application/ld+json">{!! json_encode($schemaItem, JSON_UNESCAPED_SLASHES) !!}</script>
+            @endforeach
         @endforeach
     @endif
-    <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}" />
-    <link rel="preload" href="{{ asset('public/assets/css/inter-font.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="{{ asset('public/assets/css/inter-font.css') }}" rel="stylesheet"></noscript>
-    @php
-        $manifestPath = public_path('build/manifest.json');
-        $appCss = null;
-        if (file_exists($manifestPath)) {
-            $manifest = json_decode(file_get_contents($manifestPath), true);
-            $appCss = $manifest['resources/css/app.css']['file'] ?? null;
-        }
-    @endphp
-    @if($appCss)
-    <link rel="preload" href="{{ asset('public/build/' . $appCss) }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="{{ asset('public/build/' . $appCss) }}"></noscript>
-    @endif
-    <link rel="preload" href="{{ asset('public/assets/css/font-awesome.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="{{ asset('public/assets/css/font-awesome.min.css') }}" rel="stylesheet"></noscript>
-    <link rel="icon" type="image/png" href="{{ $siteFaviconUrl }}">
-<style>
-        html { overflow-x: clip; }
-        body {
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-            max-width: 100vw;
-        }
-        * { box-sizing: border-box; }
 
-        /* Blog Card Styles */
-        .blog-card { transition: all 0.4s ease; overflow: hidden; }
-        .blog-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,.15); }
-        .blog-card img { transition: transform 0.4s ease; }
-        .blog-card:hover img { transform: scale(1.05); }
-        .blog-excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .category-badge { position: absolute; top: 1rem; left: 1rem; z-index: 10; }
-        .load-more-btn { transition: all 0.3s ease; }
-        .load-more-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(59,130,246,.3); }
-        .search-bar:focus { box-shadow: 0 10px 25px rgba(59,130,246,.1); }
-        .category-filter { transition: all 0.3s ease; }
-        .category-filter:hover, .category-filter.active { background: #3b82f6; color: white; }
-        @media (max-width: 768px) { .blog-grid { grid-template-columns: 1fr; } }
-        @media (min-width: 769px) and (max-width: 1024px) { .blog-grid { grid-template-columns: repeat(2,1fr); } }
-        @media (min-width: 1025px) { .blog-grid { grid-template-columns: repeat(3,1fr); } }
-
-        /* Blog content */
-        .blog-content h2 { font-size: 1.75rem; font-weight: 700; color: #1e3a8a; margin: 2rem 0 1rem; }
-        .blog-content h3 { font-size: 1.5rem; font-weight: 600; color: #3b82f6; margin: 1.5rem 0 .75rem; }
-        .blog-content ul, .blog-content ol { margin-bottom: 1.5rem; padding-left: 2rem; }
-        .blog-content li { margin-bottom: .75rem; line-height: 1.7; color: #374151; font-size: 1.1rem; }
-        .blog-content blockquote { border-left: 4px solid #3b82f6; background: #f8fafc; padding: 1.5rem; margin: 2rem 0; border-radius: .5rem; font-style: italic; color: #475569; }
-        .share-btn { transition: all .3s ease; }
-        .share-btn:hover { transform: translateY(-2px); }
-        .related-card { transition: all .3s ease; }
-        .related-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,.1); }
-
-        /* Minimal site nav (placeholder until the real design) */
-        .site-nav { position: sticky; top: 0; z-index: 1000; background: #fff; border-bottom: 1px solid #e5e7eb; }
-        .site-nav-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-        .site-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: #111827; text-decoration: none; }
-        .site-brand img { height: 36px; width: auto; }
-        .site-links { display: flex; gap: 22px; }
-        .site-links a { color: #374151; text-decoration: none; font-weight: 500; }
-        .site-links a:hover, .site-links a.is-active { color: #2563eb; }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap">
+    <link rel="stylesheet" href="{{ asset('public/assets/css/font-awesome.min.css') }}" media="print" onload="this.media='all'">
+    @if($appCss)<link rel="stylesheet" href="{{ asset('public/build/' . $appCss) }}">@endif
+    @if($appJs)<script type="module" src="{{ asset('public/build/' . $appJs) }}"></script>@endif
 </head>
-<body class="bg-white min-h-screen">
+<body class="min-h-screen overflow-x-clip bg-white font-sans text-ink antialiased">
+<a href="#main" class="sr-only z-[200] rounded-lg bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
 
-<nav class="site-nav">
-    <div class="site-nav-inner">
-        <a href="{{ route('home') }}" class="site-brand">
-            @if($siteLogo)
-                <img src="{{ $siteLogoUrl }}" alt="{{ config('app.name') }}">
-            @else
-                {{ config('app.name') }}
-            @endif
+{{-- ===== Announcement bar ===== --}}
+<div class="bg-ink text-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-center gap-3 px-5 py-2.5 text-center text-[0.8rem] sm:text-sm">
+        <span class="hidden size-1.5 rounded-full bg-brand sm:block" aria-hidden="true"></span>
+        <p><span class="font-semibold">One-time purchase.</span> <span class="text-white/70">Save 20% on every WhiteLabelOTA package.</span></p>
+        <a href="{{ $home }}#pricing" class="group inline-flex shrink-0 items-center gap-1 font-semibold text-brand hover:underline">
+            View pricing <i data-lucide="arrow-right" class="size-3.5 transition-transform group-hover:translate-x-0.5"></i>
         </a>
-        <div class="site-links">
-            <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'is-active' : '' }}">Home</a>
-            <a href="{{ route('blog') }}" class="{{ request()->routeIs('blog', 'blog.details') ? 'is-active' : '' }}">Blog</a>
-            <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'is-active' : '' }}">Contact</a>
+    </div>
+</div>
+
+{{-- ===== Main navigation ===== --}}
+<header data-site-header class="sticky top-0 z-50 border-b border-transparent bg-white/95 backdrop-blur transition-[box-shadow,border-color] duration-300 data-scrolled:border-ink/10 data-scrolled:shadow-soft">
+    <nav class="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-5 lg:px-8" aria-label="Main">
+        <a href="{{ $home }}" class="shrink-0" aria-label="{{ config('app.name') }} home">
+            @include('common.partials.logo-image')
+        </a>
+
+        <ul class="hidden items-center gap-7 lg:flex">
+            @foreach($nav as $item)
+                @if(isset($item['menu']))
+                <li class="relative" data-dropdown>
+                    <button type="button" class="nav-link inline-flex items-center gap-1" data-dropdown-trigger aria-expanded="false" aria-haspopup="true">
+                        {{ $item['label'] }}
+                        <i data-lucide="chevron-down" class="size-4 opacity-60"></i>
+                    </button>
+                    <div data-dropdown-menu data-open="false"
+                         class="invisible absolute top-full left-1/2 z-50 w-[min(560px,90vw)] -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition duration-200 data-[open=true]:visible data-[open=true]:translate-y-0 data-[open=true]:opacity-100">
+                        <div class="grid gap-1 rounded-2xl border border-ink/10 bg-white p-3 shadow-lift {{ count($item['menu']) > 3 ? 'sm:grid-cols-2' : '' }}">
+                            @foreach($item['menu'] as $m)
+                            <a href="{{ $m['href'] }}" class="group flex items-start gap-3 rounded-xl p-3 transition hover:bg-cream focus-visible:bg-cream focus-visible:outline-none">
+                                <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-cream text-ink transition group-hover:bg-ink group-hover:text-brand">
+                                    <i data-lucide="{{ $m['icon'] }}" class="size-5"></i>
+                                </span>
+                                <span>
+                                    <span class="block text-sm font-semibold text-ink">{{ $m['title'] }}</span>
+                                    <span class="block text-[0.8rem] text-ink/60">{{ $m['text'] }}</span>
+                                </span>
+                            </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </li>
+                @else
+                <li><a href="{{ $item['href'] }}" class="nav-link">{{ $item['label'] }}</a></li>
+                @endif
+            @endforeach
+        </ul>
+
+        <div class="flex items-center gap-2.5">
+            <a href="{{ $home }}#consultation" class="btn btn-sm btn-secondary hidden sm:inline-flex" data-choose-package="Live Demo">Live Demo</a>
+            <a href="{{ $home }}#pricing" class="btn btn-sm btn-primary hidden sm:inline-flex">Get Started <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
+            <button type="button" class="grid size-11 place-items-center rounded-xl border border-ink/15 text-ink transition hover:border-ink lg:hidden" data-drawer-open aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">
+                <i data-lucide="menu" class="size-5"></i>
+            </button>
+        </div>
+    </nav>
+</header>
+
+{{-- ===== Mobile drawer ===== --}}
+<div id="mobile-drawer" data-drawer data-open="false" inert class="group fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+    <div data-drawer-close class="absolute inset-0 bg-ink/50 opacity-0 transition-opacity duration-300 group-data-[open=false]:pointer-events-none group-data-[open=true]:opacity-100"></div>
+    <div class="absolute inset-y-0 right-0 flex w-[min(380px,88vw)] translate-x-full flex-col bg-white shadow-lift transition-transform duration-300 group-data-[open=true]:translate-x-0">
+        <div class="flex h-[72px] items-center justify-between border-b border-ink/10 px-5">
+            @include('common.partials.logo-image')
+            <button type="button" data-drawer-close class="grid size-11 place-items-center rounded-xl border border-ink/15" aria-label="Close menu">
+                <i data-lucide="x" class="size-5"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto px-5 py-4">
+            @foreach($nav as $item)
+                @if(isset($item['menu']))
+                <details class="group/d border-b border-ink/10">
+                    <summary class="flex cursor-pointer list-none items-center justify-between py-4 font-display text-lg font-bold">
+                        {{ $item['label'] }} <i data-lucide="chevron-down" class="size-5 transition group-open/d:rotate-180"></i>
+                    </summary>
+                    <div class="grid gap-1 pb-4">
+                        @foreach($item['menu'] as $m)
+                        <a href="{{ $m['href'] }}" class="flex items-center gap-3 rounded-xl px-2 py-2.5 text-[0.95rem] font-medium hover:bg-cream">
+                            <i data-lucide="{{ $m['icon'] }}" class="size-4 text-brand"></i>{{ $m['title'] }}
+                        </a>
+                        @endforeach
+                    </div>
+                </details>
+                @else
+                <a href="{{ $item['href'] }}" class="block border-b border-ink/10 py-4 font-display text-lg font-bold">{{ $item['label'] }}</a>
+                @endif
+            @endforeach
+        </div>
+        <div class="grid gap-3 border-t border-ink/10 p-5">
+            <a href="{{ $home }}#pricing" class="btn btn-md btn-primary w-full">Get Started <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
+            <a href="{{ $home }}#consultation" class="btn btn-md btn-secondary w-full" data-choose-package="Live Demo">Live Demo</a>
         </div>
     </div>
-</nav>
+</div>
