@@ -99,7 +99,7 @@
                                 <label class="form-label" for="sDomain">Domain Name</label>
                                 <div class="ws-input"><i class="bi bi-globe2"></i>
                                     <input type="text" class="form-control" id="sDomain" name="domain_name"
-                                           value="{{ $settings['main']['domain_name'] ?? 'skybooking.com' }}"
+                                           value="{{ $settings['main']['domain_name'] ?? '' }}"
                                            placeholder="yourdomain.com"></div>
                             </div>
 
@@ -153,7 +153,7 @@
                             <div class="form-group">
                                 <label class="form-label">Meta Title</label>
                                 <input type="text" class="form-control" name="meta_title" 
-                                       value="{{ $settings['seo']['meta_title'] ?? 'SkyBooking - Best Flight Booking Platform' }}" 
+                                       value="{{ $settings['seo']['meta_title'] ?? '' }}" 
                                        placeholder="Enter meta title" maxlength="60">
                                 <div class="form-text">Recommended length: 50-60 characters</div>
                             </div>
@@ -161,7 +161,7 @@
                             <div class="form-group">
                                 <label class="form-label">Meta Description</label>
                                 <textarea class="form-control" rows="3" name="meta_description" 
-                                          placeholder="Enter meta description" maxlength="160">{{ $settings['seo']['meta_description'] ?? 'Book flights at the best prices with SkyBooking. Compare flights from multiple airlines and save on your next trip. Easy booking, 24/7 support.' }}</textarea>
+                                          placeholder="Enter meta description" maxlength="160">{{ $settings['seo']['meta_description'] ?? '' }}</textarea>
                                 <div class="form-text">Recommended length: 150-160 characters</div>
                             </div>
 

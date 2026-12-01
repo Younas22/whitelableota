@@ -65,7 +65,7 @@
                 <div class="card-body">
                     <!-- Contact Profile -->
                     <div class="contact-profile-section">
-                        <div class="contact-avatar-large" style="background: {{ ['#28a745', '#dc3545', '#6f42c1', '#fd7e14', '#20c997'][array_rand(['#28a745', '#dc3545', '#6f42c1', '#fd7e14', '#20c997'])] }};">
+                        <div class="contact-avatar-large" style="background:#242424;color:#FF873D">
                             {{ strtoupper(substr($contact->name, 0, 2)) }}
                         </div>
                         <div class="contact-info">

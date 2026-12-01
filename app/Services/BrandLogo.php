@@ -23,9 +23,9 @@ class BrandLogo
     public static function url(string $variant): string
     {
         if ($variant === 'white') {
-            $path = Setting::getValue('business_logo_white', 'branding') ?: 'assets/images/tbp-white-2.png';
+            $path = Setting::getValue('business_logo_white', 'branding') ?: 'assets/images/logo-whitelabelota.png';
         } else {
-            $path = Setting::getValue('business_logo', 'branding') ?: 'assets/images/tbp.png';
+            $path = Setting::getValue('business_logo', 'branding') ?: 'assets/images/logo-whitelabelota.png';
         }
         return asset('public/' . $path);
     }
@@ -35,7 +35,7 @@ class BrandLogo
     {
         $path = Setting::getValue($variant === 'white' ? 'business_logo_white' : 'business_logo', 'branding');
         $file = $path ? public_path($path) : null;
-        return $file && is_file($file) ? $file : public_path($variant === 'white' ? 'assets/images/tbp-white-2.png' : 'assets/images/tbp.png');
+        return $file && is_file($file) ? $file : public_path($variant === 'white' ? 'assets/images/logo-whitelabelota.png' : 'assets/images/logo-whitelabelota.png');
     }
 
     public static function variant(string $spot): string

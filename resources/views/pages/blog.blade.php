@@ -1,332 +1,174 @@
 @extends('common.layout')
 @section('content')
+@php
+    $activeCategory = request('category', 'all');
+    $search = trim((string) request('search', ''));
+    $filtering = $activeCategory !== 'all' || $search !== '';
+    $activeName = optional($categories->firstWhere('slug', $activeCategory))->name;
+@endphp
 
-<style>
-    body { font-family: 'Inter', sans-serif; }
+{{-- ===== Hero ===== --}}
+<section class="relative overflow-hidden bg-white" aria-labelledby="blog-hero-title">
+    <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[38%] bg-cream lg:block" aria-hidden="true"></div>
+    <svg class="pointer-events-none absolute top-10 right-[8%] hidden size-[360px] text-ink/10 lg:block" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+        <circle cx="200" cy="200" r="198" stroke="currentColor" stroke-dasharray="2 8"/>
+        <circle cx="200" cy="200" r="130" stroke="currentColor" stroke-dasharray="2 8"/>
+    </svg>
 
-    .fp-grad-text {
-        color: #2563eb;
-    }
-
-    /* Badge */
-    .fp-badge {
-        display: inline-flex; align-items: center; gap: 6px;
-        background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-        padding: 5px 13px; border-radius: 100px; font-size: .7rem; font-weight: 700; letter-spacing: .03em;
-    }
-
-    /* Hero */
-    .bl-hero {
-        background: linear-gradient(150deg, #f0f5ff 0%, #ffffff 55%, #eef2ff 100%);
-        padding: 32px 0 24px; position: relative; overflow: hidden;
-    }
-    .bl-dot-grid {
-        position: absolute; inset: 0;
-        background-image: radial-gradient(circle, rgba(30,58,138,.12) 1px, transparent 1px);
-        background-size: 36px 36px; opacity: .22; pointer-events: none;
-    }
-    .bl-hero-bg {
-        position: absolute; inset: 0;
-        background-image: url('{{ url("public/assets/images/main/features-hero-bg.png") }}');
-        background-repeat: no-repeat;
-        background-position: center 60%;
-        background-size: cover;
-    }
-    .bl-hero-scrim {
-        position: absolute; inset: 0;
-        background: radial-gradient(ellipse at center, rgba(255,255,255,.6) 0%, rgba(255,255,255,.25) 50%, rgba(255,255,255,0) 78%);
-    }
-    @media (max-width: 767px) {
-        .bl-hero-bg, .bl-hero-scrim { display: none; }
-    }
-
-    /* Search */
-    .bl-search-wrap { position: relative; max-width: 480px; margin: 0 auto 20px; }
-    .bl-search-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #c3cfe8; font-size: .82rem; }
-    .bl-search {
-        width: 100%; background: #fff; border: 1.5px solid #e0e7ff; border-radius: 10px;
-        padding: 9px 16px 9px 38px; font-size: .82rem; color: #374151; outline: none;
-        transition: border-color .18s;
-    }
-    .bl-search:focus { border-color: #2563eb; }
-
-    /* Category pills */
-    .bl-cat-pill {
-        display: inline-flex; align-items: center;
-        background: #fff; border: 1px solid #e0e7ff; color: #374151;
-        padding: 5px 14px; border-radius: 100px; font-size: .72rem; font-weight: 600;
-        cursor: pointer; transition: all .18s; outline: none;
-    }
-    .bl-cat-pill:hover, .bl-cat-pill.active {
-        background: #2563eb; color: #fff; border-color: #2563eb;
-    }
-
-    /* Buttons */
-    .fp-btn-primary {
-        display: inline-flex; align-items: center; gap: 6px;
-        background: #2563eb; color: #fff;
-        padding: 10px 24px; border-radius: 0; font-weight: 700; font-size: .82rem;
-        text-decoration: none; transition: all .2s; border: none; cursor: pointer;
-        box-shadow: 0 4px 14px -2px rgba(37,99,235,.35);
-    }
-    .fp-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 22px -2px rgba(37,99,235,.48); color: #fff; }
-    .fp-btn-outline {
-        display: inline-flex; align-items: center; gap: 6px;
-        background: #fff; border: 1.5px solid #2563eb; color: #2563eb;
-        padding: 9px 22px; border-radius: 0; font-weight: 700; font-size: .82rem;
-        text-decoration: none; transition: all .2s; cursor: pointer;
-    }
-    .fp-btn-outline:hover { background: #eff6ff; }
-
-    /* Stats */
-    .bl-stat-card {
-        background: #fff; border: 1px solid #e5e9f5; border-radius: 12px;
-        padding: 16px; text-align: center;
-        box-shadow: 0 4px 20px rgba(37,99,235,.06);
-    }
-    .bl-stat-num { font-size: 1.4rem; font-weight: 800; }
-    .bl-stat-label { color: #6b7280; font-size: .72rem; font-weight: 600; margin-top: 3px; }
-
-    /* Featured */
-    .bl-featured {
-        background: #fff; border: 1px solid #e5e9f5; border-radius: 14px;
-        box-shadow: 0 4px 20px rgba(37,99,235,.06);
-        border-left: 4px solid #2563eb; overflow: hidden;
-    }
-
-    /* Blog card */
-    .bl-card {
-        background: #fff; border: 1px solid #e5e9f5; border-radius: 14px;
-        box-shadow: 0 4px 20px rgba(37,99,235,.06); overflow: hidden;
-        transition: transform .22s, box-shadow .22s, border-color .22s;
-        position: relative; display: flex; flex-direction: column;
-    }
-    .bl-card::before {
-        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-        background: #2563eb;
-        border-radius: 14px 14px 0 0; opacity: 0; transition: opacity .22s;
-    }
-    .bl-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(37,99,235,.12); border-color: #c7d8fd; }
-    .bl-card:hover::before { opacity: 1; }
-
-    .bl-card-img-wrap { position: relative; }
-    .bl-card-img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px 10px 0 0; display: block; }
-    .bl-card-cat {
-        position: absolute; top: 10px; left: 10px;
-        background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-        padding: 3px 10px; border-radius: 100px; font-size: .64rem; font-weight: 700;
-    }
-    .bl-card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
-    .bl-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: .68rem; color: #9ca3af; margin-bottom: 8px; }
-    .bl-card-meta i { color: #c3cfe8; }
-    .bl-card-title { font-size: .88rem; font-weight: 800; color: #111827; margin-bottom: 6px; line-height: 1.4; }
-    .bl-card-title a { color: inherit; text-decoration: none; }
-    .bl-card-title a:hover { color: #2563eb; }
-    .bl-card-excerpt { font-size: .74rem; color: #6b7280; line-height: 1.55; margin-bottom: 14px; flex: 1; }
-    .bl-card-footer { display: flex; align-items: center; justify-content: space-between; }
-    .bl-author { display: flex; align-items: center; gap: 8px; }
-    .bl-author-img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-    .bl-author-name { font-size: .72rem; font-weight: 700; color: #111827; }
-    .bl-author-title { font-size: .65rem; color: #9ca3af; }
-    .bl-more-link {
-        color: #2563eb; font-weight: 700; font-size: .74rem; text-decoration: none;
-        display: inline-flex; align-items: center; gap: 4px; transition: transform .18s;
-    }
-    .bl-more-link:hover { transform: translateX(2px); color: #1e3a8a; }
-
-    /* Newsletter */
-    .bl-newsletter {
-        background: #2563eb;
-        border-radius: 18px; padding: 40px 32px; max-width: 42rem;
-        margin: 0 auto 52px; text-align: center;
-    }
-    .bl-nl-input {
-        flex: 1; background: #fff; border: none; border-radius: 9px;
-        padding: 10px 16px; font-size: .82rem; color: #374151; outline: none;
-    }
-    .bl-nl-btn {
-        background: #fff; color: #1e3a8a; border: none; border-radius: 9px;
-        padding: 10px 22px; font-weight: 800; font-size: .82rem; cursor: pointer;
-        transition: background .18s; white-space: nowrap;
-    }
-    .bl-nl-btn:hover { background: #eff6ff; }
-
-    /* Blog grid layout */
-    .bl-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-    @media (min-width: 640px)  { .bl-grid { grid-template-columns: repeat(2,1fr); } }
-    @media (min-width: 1024px) { .bl-grid { grid-template-columns: repeat(3,1fr); } }
-</style>
-
-<!-- Hero -->
-<section class="bl-hero">
-    <div class="bl-hero-bg"></div>
-    <div class="bl-hero-scrim"></div>
-    <div class="bl-dot-grid"></div>
-    <div class="max-w-6xl mx-auto px-4 text-center" style="position:relative;z-index:1;">
-        <div class="fp-badge mb-4">
-            <i class="fas fa-compass"></i> Travel Insights
-        </div>
-        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 mb-3 leading-snug">
-            Blog &amp; Insights. <span class="fp-grad-text">Stay Ahead.</span>
-        </h1>
-        <p class="text-sm text-gray-500 mb-6 max-w-xl mx-auto leading-relaxed">
-            Stay ahead with expert tips, industry trends, and actionable strategies to grow your flight booking business.
-        </p>
-
-        <!-- Search Bar -->
-        <div class="bl-search-wrap">
-            <i class="fas fa-search"></i>
-            <input type="text" id="searchInput" placeholder="Search articles..." class="bl-search">
-        </div>
-
-        <!-- Category Filters -->
-        <div class="flex flex-wrap justify-center gap-2" id="categoryFilters">
-            <button onclick="filterByCategory('all')" class="bl-cat-pill category-filter active">
-                All Posts
-            </button>
-        </div>
-    </div>
-</section>
-
-<!-- Posts Section -->
-<section class="py-10 bg-white">
-    <div class="max-w-6xl mx-auto px-4">
-
-        <!-- Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10" id="blogStats">
-            <div class="bl-stat-card">
-                <div class="bl-stat-num fp-grad-text">{{ $stats['total_posts'] ?? 0 }}</div>
-                <div class="bl-stat-label">Total Articles</div>
-            </div>
-            <div class="bl-stat-card">
-                <div class="bl-stat-num fp-grad-text">{{ number_format($stats['total_views'] ?? 0) }}</div>
-                <div class="bl-stat-label">Total Views</div>
-            </div>
-            <div class="bl-stat-card">
-                <div class="bl-stat-num fp-grad-text">{{ $stats['total_categories'] ?? 0 }}</div>
-                <div class="bl-stat-label">Categories</div>
-            </div>
-        </div>
-
-        <!-- Featured Post -->
-        @if(isset($featuredPost))
-        <div class="mb-12">
-            <div class="text-center mb-5">
-                <span class="fp-badge"><i class="fas fa-star" style="color:#f59e0b;"></i> Featured Article</span>
-            </div>
-            <div class="bl-featured">
-                <div class="grid lg:grid-cols-2 gap-0 items-center">
-                    <div class="p-6 lg:p-8">
-                        <span class="fp-badge mb-3" style="display:inline-flex;">
-                            {{ $featuredPost->category->name ?? 'Featured' }}
-                        </span>
-                        <h3 class="text-lg font-extrabold text-gray-900 mb-2 leading-snug">{{ $featuredPost->title }}</h3>
-                        <p class="text-xs text-gray-500 mb-5 leading-relaxed">{{ $featuredPost->excerpt }}</p>
-                        <div class="flex items-center mb-5 gap-3">
-                            <img src="{{ asset('public/assets/images/team/ali-hasan-seo.png') }}"
-                                 alt="{{ $featuredPost->author->full_name ?? 'Author' }}" class="w-9 h-9 rounded-full object-cover">
-                            <div>
-                                <div class="font-bold text-xs text-gray-900">{{ $featuredPost->author->full_name ?? 'Travelbookingpanel Team' }}</div>
-                                <div class="text-xs text-gray-400">{{ $featuredPost->published_at->format('M d, Y') }}</div>
-                            </div>
-                        </div>
-                        <a href="/{{ $featuredPost->slug }}" class="fp-btn-primary">
-                            Read Full <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                    <div class="p-4 lg:p-6">
-                        <img src="{{ asset('public/' . $featuredPost->featured_image) }}"
-                             alt="{{ $featuredPost->title }}"
-                             class="w-full h-auto rounded-xl shadow-md object-cover" style="max-height:260px;">
-                    </div>
-                </div>
-            </div>
-        </div>
-        @endif
-
-        <!-- Blog Grid -->
-        <div id="blogGrid" class="bl-grid mb-10">
-            @foreach($blogs as $blog)
-            <article class="bl-card blog-card" data-category="{{ $blog->category->slug ?? 'general' }}">
-                <div class="bl-card-img-wrap">
-                    <img src="{{ asset('public/' . $blog->featured_image) }}"
-                         alt="{{ $blog->title }}" class="bl-card-img">
-                    <span class="bl-card-cat">{{ $blog->category->name ?? 'General' }}</span>
-                </div>
-                <div class="bl-card-body">
-                    <div class="bl-card-meta">
-                        <i class="fas fa-calendar"></i>
-                        <span>{{ $blog->published_at->format('F d, Y') }}</span>
-                        <span>•</span>
-                        <i class="fas fa-clock"></i>
-                        <span>{{ $blog->read_time ?? '5' }} min</span>
-                        <span>•</span>
-                        <i class="fas fa-eye"></i>
-                        <span>{{ $blog->views_count ?? 0 }}</span>
-                    </div>
-                    <h2 class="bl-card-title">
-                        <a href="{{ '/' . $blog->slug }}">{{ $blog->title }}</a>
-                    </h2>
-                    <p class="bl-card-excerpt">{{ $blog->excerpt }}</p>
-                    <div class="bl-card-footer">
-                        <div class="bl-author">
-                            <img src="{{ asset('public/assets/images/team/ali-hasan-seo.png') }}"
-                                 alt="{{ $blog->author->full_name ?? 'Author' }}" class="bl-author-img">
-                            <div>
-                                <div class="bl-author-name">{{ $blog->author->full_name ?? 'Travelbookingpanel Team' }}</div>
-                                <div class="bl-author-title">{{ $blog->author->title ?? 'Content Writer' }}</div>
-                            </div>
-                        </div>
-                        <a href="{{ '/' . $blog->slug }}" class="bl-more-link">
-                            More <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </article>
-            @endforeach
-        </div>
-
-        <!-- Load More -->
-        @if($blogs->hasMorePages())
-        <div class="text-center" id="loadMoreSection">
-            <button onclick="loadMoreBlogs()" class="fp-btn-primary" style="padding:9px 24px;">
-                <i class="fas fa-plus"></i> Load More
-            </button>
-            <p class="text-gray-400 mt-3 text-xs">Showing {{ $blogs->count() }} of {{ $blogs->total() }} articles</p>
-        </div>
-        @else
-        <div class="text-center text-gray-500">
-            <i class="fas fa-check-circle text-2xl mb-2" style="color:#22c55e;display:block;"></i>
-            <p class="text-sm">All articles loaded! You're all caught up.</p>
-        </div>
-        @endif
-
-        <!-- No Results -->
-        <div id="noResults" class="text-center py-12 hidden">
-            <i class="fas fa-search text-5xl mb-4" style="color:#dde6fb;display:block;"></i>
-            <h3 class="text-base font-bold text-gray-500 mb-1">No articles found</h3>
-            <p class="text-gray-400 text-sm">Try adjusting your search or filter criteria</p>
-        </div>
-    </div>
-</section>
-
-<!-- Newsletter -->
-<section class="py-8 bg-white">
-    <div class="max-w-6xl mx-auto px-4">
-        <div class="bl-newsletter">
-            <h2 class="text-lg font-extrabold text-white mb-2">Stay Updated with Latest Insights</h2>
-            <p class="text-xs mb-5" style="color:rgba(255,255,255,.75);">
-                Get expert travel industry tips, business strategies, and technology updates delivered weekly.
+    <div class="relative mx-auto grid max-w-7xl gap-12 px-5 pt-14 pb-16 lg:grid-cols-12 lg:items-center lg:px-8 lg:pt-20 lg:pb-20">
+        <div class="lg:col-span-7" data-stagger>
+            <p class="eyebrow" data-reveal>Blog & Resources</p>
+            <h1 id="blog-hero-title" class="mt-6 font-display text-[2.4rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-ink sm:text-5xl xl:text-6xl" data-reveal>
+                Insights for the Future of <span class="relative inline-block">Travel Technology.<svg class="absolute -bottom-2 left-0 h-3 w-full text-brand" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9c60-6 180-8 296-3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
+            </h1>
+            <p class="mt-7 max-w-xl text-base leading-relaxed text-ink/70 sm:text-lg" data-reveal>
+                Guides on launching and growing an online travel business — booking technology, supplier APIs, and the operations behind a modern OTA.
             </p>
-            <div class="max-w-sm mx-auto">
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="email" placeholder="Enter your email" class="bl-nl-input">
-                    <button class="bl-nl-btn">Subscribe</button>
+
+            <form action="{{ route('blog') }}" method="GET" role="search" class="mt-9 flex max-w-xl items-center gap-2 rounded-2xl border border-ink/15 bg-white p-2 shadow-soft transition focus-within:border-ink focus-within:ring-4 focus-within:ring-brand/20" data-reveal>
+                @if($activeCategory !== 'all')<input type="hidden" name="category" value="{{ $activeCategory }}">@endif
+                <label for="blog-search" class="sr-only">Search articles</label>
+                <i data-lucide="search" class="ml-3 size-5 shrink-0 text-ink/45"></i>
+                <input id="blog-search" type="search" name="search" value="{{ $search }}" placeholder="Search articles…" autocomplete="off"
+                       class="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-[0.95rem] text-ink placeholder:text-ink/40 focus:outline-none">
+                <button type="submit" class="btn btn-md btn-dark shrink-0">Search</button>
+            </form>
+        </div>
+
+        {{-- Stats --}}
+        <div class="lg:col-span-5" data-reveal>
+            <div class="grid grid-cols-3 gap-3 lg:ml-auto lg:max-w-sm lg:grid-cols-1">
+                @foreach([['layers', number_format($stats['total_posts']), 'Articles'], ['trending-up', number_format($stats['total_views']), 'Total reads'], ['compass', $stats['total_categories'], 'Topics']] as $i => $s)
+                <div class="rounded-2xl p-4 sm:p-5 {{ $i === 0 ? 'bg-ink text-white' : 'border border-ink/10 bg-white' }} lg:flex lg:items-center lg:gap-4">
+                    <span class="hidden size-11 shrink-0 place-items-center rounded-xl lg:grid {{ $i === 0 ? 'bg-brand text-ink' : 'bg-cream text-ink' }}"><i data-lucide="{{ $s[0] }}" class="size-5"></i></span>
+                    <div>
+                        <p class="font-display text-2xl font-extrabold sm:text-3xl">{{ $s[1] }}</p>
+                        <p class="text-xs font-semibold sm:text-sm {{ $i === 0 ? 'text-white/60' : 'text-ink/55' }}">{{ $s[2] }}</p>
+                    </div>
                 </div>
-                <p class="text-xs mt-3" style="color:rgba(255,255,255,.55);">No spam, unsubscribe anytime</p>
+                @endforeach
             </div>
         </div>
     </div>
 </section>
 
+{{-- ===== Category filter ===== --}}
+<nav class="sticky top-[72px] z-30 border-y border-ink/10 bg-white/95 backdrop-blur" aria-label="Blog categories">
+    <ul class="no-scrollbar mx-auto flex max-w-7xl gap-2 overflow-x-auto px-5 py-3 lg:px-8">
+        <li class="shrink-0">
+            <a href="{{ route('blog', array_filter(['search' => $search ?: null])) }}" @if($activeCategory === 'all') aria-current="page" @endif
+               class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition {{ $activeCategory === 'all' ? 'border-ink bg-ink text-white' : 'border-ink/10 bg-white text-ink hover:border-ink' }}">
+                All posts <span class="{{ $activeCategory === 'all' ? 'text-brand' : 'text-ink/45' }}">{{ $stats['total_posts'] }}</span>
+            </a>
+        </li>
+        @foreach($categories as $cat)
+        @php $on = $activeCategory === $cat->slug; @endphp
+        <li class="shrink-0">
+            <a href="{{ route('blog', array_filter(['category' => $cat->slug, 'search' => $search ?: null])) }}" @if($on) aria-current="page" @endif
+               class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition {{ $on ? 'border-ink bg-ink text-white' : 'border-ink/10 bg-white text-ink hover:border-ink' }}">
+                {{ $cat->name }} <span class="{{ $on ? 'text-brand' : 'text-ink/45' }}">{{ $cat->posts_count }}</span>
+            </a>
+        </li>
+        @endforeach
+    </ul>
+</nav>
+
+<section class="bg-white py-14 lg:py-20" aria-label="Articles">
+    <div class="mx-auto max-w-7xl px-5 lg:px-8">
+
+        {{-- Active filter summary --}}
+        @if($filtering)
+        <div class="mb-10 flex flex-col justify-between gap-4 rounded-2xl bg-cream p-5 sm:flex-row sm:items-center" data-reveal>
+            <p class="text-ink/75">
+                <span class="font-display text-lg font-bold text-ink">{{ $blogs->total() }} {{ \Illuminate\Support\Str::plural('article', $blogs->total()) }}</span>
+                @if($search !== '') for “<span class="font-semibold text-ink">{{ $search }}</span>”@endif
+                @if($activeName) in <span class="font-semibold text-ink">{{ $activeName }}</span>@endif
+            </p>
+            <a href="{{ route('blog') }}" class="btn btn-sm btn-secondary self-start sm:self-auto"><i data-lucide="x" class="size-4"></i> Clear filters</a>
+        </div>
+        @endif
+
+        {{-- Featured article --}}
+        @if($featuredPost && !$filtering && $blogs->currentPage() === 1)
+        <article class="group relative mb-14 grid overflow-hidden rounded-[2rem] bg-ink text-white lg:grid-cols-12" data-reveal>
+            <div class="relative grid aspect-[16/10] place-items-center overflow-hidden bg-cream lg:col-span-7 lg:aspect-auto lg:min-h-[420px]">
+                <i data-lucide="layers" class="size-12 text-ink/20"></i>
+                @if($featuredPost->featured_image)
+                <img src="{{ asset('public/' . $featuredPost->featured_image) }}" alt="" width="1200" height="750" decoding="async" fetchpriority="high" onerror="this.remove()"
+                     class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105">
+                @endif
+            </div>
+            <div class="flex flex-col p-7 sm:p-10 lg:col-span-5">
+                <p class="flex flex-wrap items-center gap-3 text-xs text-white/60">
+                    <span class="inline-flex items-center gap-1.5 rounded-md bg-brand px-2.5 py-1 font-semibold text-ink"><i data-lucide="star" class="size-3.5 fill-current"></i>Featured</span>
+                    @if($featuredPost->category)<span class="font-semibold text-white">{{ $featuredPost->category->name }}</span>@endif
+                    <span>{{ optional($featuredPost->published_at)->format('M j, Y') }}</span>
+                </p>
+                <h2 class="mt-5 font-display text-2xl leading-snug font-bold sm:text-3xl">
+                    <a href="{{ route('blog.details', $featuredPost->slug) }}" class="after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-brand focus-visible:outline-none">{{ $featuredPost->title }}</a>
+                </h2>
+                @if($featuredPost->excerpt)
+                <p class="mt-4 line-clamp-4 leading-relaxed text-white/65">{{ $featuredPost->excerpt }}</p>
+                @endif
+                <span class="mt-auto inline-flex items-center gap-2 pt-8 font-semibold text-brand">
+                    Read the full article <i data-lucide="arrow-right" class="size-5 transition group-hover:translate-x-1"></i>
+                </span>
+            </div>
+        </article>
+        @endif
+
+        @if($blogs->count())
+            @unless($filtering)
+            <div class="mb-8 flex items-end justify-between gap-4" data-reveal>
+                <h2 class="font-display text-2xl font-bold tracking-tight sm:text-3xl">Latest articles</h2>
+            </div>
+            @endunless
+
+            <div id="blogGrid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+                @include('common.blog-cards', ['blogs' => $blogs])
+            </div>
+
+            @if($blogs->hasMorePages())
+            <div class="mt-12 flex flex-col items-center gap-3" data-load-more-wrap>
+                <button type="button" class="btn btn-lg btn-secondary"
+                        data-load-more
+                        data-url="{{ route('blog.load-more') }}"
+                        data-page="{{ $blogs->currentPage() }}"
+                        data-category="{{ $activeCategory }}"
+                        data-search="{{ $search }}"
+                        data-exclude-featured="{{ $featuredPost && !$filtering ? 1 : 0 }}">
+                    <span class="btn-label inline-flex items-center gap-2">Load more articles <i data-lucide="plus" class="size-4"></i></span>
+                </button>
+                <p class="text-sm text-ink/55" data-load-more-status aria-live="polite">Showing {{ $blogs->count() }} of {{ $blogs->total() }}</p>
+                <noscript>{{ $blogs->withQueryString()->links() }}</noscript>
+            </div>
+            @endif
+        @else
+            <div class="mx-auto max-w-lg rounded-3xl border border-dashed border-ink/20 px-8 py-16 text-center" data-reveal>
+                <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-cream"><i data-lucide="search" class="size-6 text-ink/60"></i></span>
+                <h2 class="mt-5 font-display text-2xl font-bold">No articles found</h2>
+                <p class="mt-2 text-ink/65">Try another keyword or browse all topics.</p>
+                <a href="{{ route('blog') }}" class="btn btn-md btn-dark mt-7">View all articles <i data-lucide="arrow-right" class="btn-arrow size-4 text-brand"></i></a>
+            </div>
+        @endif
+    </div>
+</section>
+
+{{-- ===== CTA ===== --}}
+<section class="bg-white pb-20 lg:pb-24" aria-labelledby="blog-cta-title">
+    <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="relative overflow-hidden rounded-[2rem] bg-ink px-7 py-12 text-white sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10" data-reveal>
+            <div class="pointer-events-none absolute -right-20 -bottom-36 hidden size-60 rounded-full bg-brand xl:block" aria-hidden="true"></div>
+            <div class="relative max-w-2xl">
+                <p class="eyebrow text-white/60">Ready to launch?</p>
+                <h2 id="blog-cta-title" class="mt-4 font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">Turn these ideas into your own OTA.</h2>
+                <p class="mt-3 text-white/65">Talk to an OTA expert about modules, suppliers and the right package for your business.</p>
+            </div>
+            <div class="relative mt-8 flex shrink-0 flex-col gap-3 sm:flex-row lg:mt-0 xl:mr-28">
+                <a href="{{ route('home') }}#consultation" class="btn btn-lg btn-primary" data-magnetic>Talk to an Expert <i data-lucide="arrow-right" class="btn-arrow size-5"></i></a>
+                <a href="{{ route('home') }}#pricing" class="btn btn-lg btn-ghost-light">View pricing</a>
+            </div>
+        </div>
+    </div>
+</section>
 @endsection

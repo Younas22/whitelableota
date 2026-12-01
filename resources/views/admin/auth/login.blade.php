@@ -1,6 +1,6 @@
 @php
     $loginLogo = \App\Models\Setting::getValue('business_logo', 'branding');
-    $loginLogoUrl = $loginLogo ? asset('public/' . $loginLogo) : asset('public/assets/images/tbp.png');
+    $loginLogoUrl = $loginLogo ? asset('public/' . $loginLogo) : asset('public/assets/images/logo-whitelabelota.png');
 @endphp
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -12,7 +12,9 @@
 
     <link href="{{ asset('public/assets/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('public/assets/css/bootstrap-icons.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('public/assets/css/plus-jakarta-sans.css') }}" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap">
     <link href="{{ asset('public/assets/css/admin.css') }}?v={{ @filemtime(public_path('assets/css/admin.css')) }}" rel="stylesheet">
 </head>
 <body class="pg-admin-login">
@@ -25,19 +27,19 @@
             <div class="lg-brand-ring"></div>
 
             <div class="lg-brand-top">
-                <img src="{{ \App\Services\BrandLogo::url('white') }}" alt="{{ config('app.name') }}" class="lg-brand-logo">
+                <span class="lg-brand-chip"><img src="{{ asset('public/assets/images/logo-whitelabelota.png') }}" alt="{{ config('app.name') }}" class="lg-brand-logo"></span>
             </div>
 
             <div class="lg-brand-body">
                 <span class="lg-eyebrow"><i class="bi bi-building-lock"></i> Internal Workspace</span>
                 <h2 class="lg-brand-title">Everything that runs {{ config('app.name') }}, in one place.</h2>
-                <p class="lg-brand-text">Our company's private control centre — from the first enquiry and demo request to the signed proposal, the issued licence and the website our clients see.</p>
+                <p class="lg-brand-text">Manage your website content and every enquiry your visitors send — from one private workspace.</p>
 
                 <ul class="lg-points">
-                    <li><span class="lg-point-ico"><i class="bi bi-megaphone"></i></span> Leads, demo requests &amp; contact enquiries</li>
-                    <li><span class="lg-point-ico"><i class="bi bi-receipt"></i></span> Orders, customers &amp; payments</li>
-                    <li><span class="lg-point-ico"><i class="bi bi-file-earmark-check"></i></span> Client proposals &amp; software licences</li>
-                    <li><span class="lg-point-ico"><i class="bi bi-globe2"></i></span> Website pages, blog &amp; job applications</li>
+                    <li><span class="lg-point-ico"><i class="bi bi-chat-left-text"></i></span> Contact messages &amp; consultation requests</li>
+                    <li><span class="lg-point-ico"><i class="bi bi-journal-text"></i></span> Blog posts &amp; categories</li>
+                    <li><span class="lg-point-ico"><i class="bi bi-sliders"></i></span> Website &amp; email settings</li>
+                    <li><span class="lg-point-ico"><i class="bi bi-person-gear"></i></span> Team users &amp; roles</li>
                 </ul>
             </div>
 

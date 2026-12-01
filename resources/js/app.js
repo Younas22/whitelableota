@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initReveal();
     initFaq();
     initTabs();
+    initLoadMore();
     initConsultForm();
     if (desktopFx) {
         initCursor();
@@ -289,5 +290,47 @@ function initTabs() {
                 if (e.key === 'End') { e.preventDefault(); select(tabs[tabs.length - 1], true); }
             });
         });
+    });
+}
+
+/* Blog "Load more" — appends the next page of cards from blog.load-more */
+function initLoadMore() {
+    const btn = document.querySelector('[data-load-more]');
+    if (!btn) return;
+    const grid = document.getElementById('blogGrid');
+    const status = document.querySelector('[data-load-more-status]');
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    btn.addEventListener('click', async () => {
+        const next = parseInt(btn.dataset.page, 10) + 1;
+        const body = new FormData();
+        body.append('page', next);
+        if (btn.dataset.category && btn.dataset.category !== 'all') body.append('category', btn.dataset.category);
+        if (btn.dataset.search) body.append('search', btn.dataset.search);
+        if (btn.dataset.excludeFeatured === '1') body.append('exclude_featured', '1');
+        btn.setAttribute('data-loading', '');
+        btn.disabled = true;
+        try {
+            const res = await fetch(btn.dataset.url, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': token },
+                body,
+            });
+            const data = await res.json();
+            const tmp = document.createElement('div');
+            tmp.innerHTML = data.html;
+            const cards = [...tmp.children];
+            cards.forEach((c) => { c.classList.add('is-visible'); grid.appendChild(c); });
+            createIcons({ icons, attrs: { 'stroke-width': 1.75, 'aria-hidden': 'true' } });
+            cards[0]?.querySelector('a[href]:not([tabindex="-1"])')?.focus({ preventScroll: true });
+            btn.dataset.page = String(next);
+            const shown = grid.querySelectorAll('.blog-card').length;
+            if (status) status.textContent = data.has_more ? `Showing ${shown} articles` : `All ${shown} articles loaded`;
+            if (!data.has_more) btn.remove();
+        } catch {
+            if (status) status.textContent = 'Could not load more articles. Please try again.';
+        } finally {
+            btn.removeAttribute('data-loading');
+            btn.disabled = false;
+        }
     });
 }

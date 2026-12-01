@@ -84,15 +84,20 @@ class PagesController extends Controller
                                   ->first();
         }
 
+        // While filtering or searching, show every match in the grid (no separate featured slot)
+        $filtering = ($request->filled('category') && $request->category !== 'all') || $request->filled('search');
+        if ($filtering) {
+            $featuredPost = null;
+        }
+
         // Get initial blog posts (excluding featured post)
         $query = BlogPost::with(['category', 'author'])
                         ->where('status', 'published');
-        
+
         if ($featuredPost) {
             $query->where('id', '!=', $featuredPost->id);
         }
 
-// dd($featuredPost->published_at->format('M d, Y'));
         // Apply filters
         if ($request->has('category') && $request->category !== 'all') {
             $query->whereHas('category', function($q) use ($request) {

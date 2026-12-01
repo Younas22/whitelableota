@@ -1,42 +1,30 @@
+{{-- Blog grid cards — used by /blogs and the "Load more" endpoint (blog.load-more). --}}
 @foreach($blogs as $blog)
-<article class="blog-card bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100" data-category="{{ $blog->category->slug ?? 'general' }}">
-                    <div class="relative">
-                        <img src="{{ asset('public/' . $blog->featured_image) }}" 
-                             alt="{{ $blog->title }}" class="w-full h-48 object-cover">
-                        <div class="category-badge bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-bold">
-                            {{ $blog->category->name ?? 'General' }}
-                        </div>
-                    </div>
-                    <div class="p-4">
-                        <div class="blog-meta flex items-center text-gray-500 mb-2 text-xs flex-wrap gap-2">
-                            <i class="fas fa-calendar"></i>
-                            <span>{{ $blog->published_at->format('F d, Y') }}</span>
-                            <span>•</span>
-                            <i class="fas fa-clock"></i>
-                            <span>{{ $blog->read_time ?? '5' }} min</span>
-                            <span>•</span>
-                            <i class="fas fa-eye"></i>
-                            <span>{{ $blog->views_count ?? 0 }}</span>
-                        </div>
-                        <h2 class="text-sm font-bold text-blue-900 mb-3 hover:text-blue-600 transition-colors">
-                            <a href="{{ '/' . $blog->slug }}">{{ $blog->title }}</a>
-                        </h2>
-                        <p class="text-gray-700 blog-excerpt mb-4 text-xs">
-                            {{ $blog->excerpt }}
-                        </p>
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center">
-                                <img src="{{ asset('public/assets/images/team/ali-hasan-seo.png') }}"
-                                     alt="{{ $blog->author->full_name ?? 'Author' }}" class="w-8 h-8 rounded-full mr-2">
-                                <div>
-                                    <div class="font-semibold text-blue-900 text-xs">{{ $blog->author->full_name ?? 'Travelbookingpanel Team' }}</div>
-                                    <div class="text-xs text-gray-500">{{ $blog->author->title ?? 'Content Writer' }}</div>
-                                </div>
-                            </div>
-                            <a href="{{ '/' . $blog->slug }}" class="text-blue-600 hover:text-blue-800 font-semibold flex items-center transition-all hover:translate-x-1 text-xs">
-                                More <i class="fas fa-arrow-right ml-1"></i>
-                            </a>
-                        </div>
-                    </div>
-                </article>
+<article class="blog-card group relative flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white transition duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-lift" data-reveal>
+    <a href="{{ route('blog.details', $blog->slug) }}" class="relative grid aspect-[16/10] place-items-center overflow-hidden bg-cream" tabindex="-1" aria-hidden="true">
+        <i data-lucide="layers" class="size-9 text-ink/20"></i>
+        @if($blog->featured_image)
+        <img src="{{ asset('public/' . $blog->featured_image) }}" alt="" loading="lazy" decoding="async" width="640" height="400" onerror="this.remove()"
+             class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105">
+        @endif
+        @if($blog->category)
+        <span class="absolute top-4 left-4 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-soft">{{ $blog->category->name }}</span>
+        @endif
+    </a>
+    <div class="flex flex-1 flex-col p-6">
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/55">
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar" class="size-3.5"></i>{{ optional($blog->published_at)->format('M j, Y') }}</span>
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="size-3.5"></i>{{ $blog->reading_time ?: 5 }} min read</span>
+        </p>
+        <h3 class="mt-3 font-display text-lg leading-snug font-bold text-ink">
+            <a href="{{ route('blog.details', $blog->slug) }}" class="after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-brand focus-visible:outline-none">{{ $blog->title }}</a>
+        </h3>
+        @if($blog->excerpt)
+        <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-ink/65">{{ $blog->excerpt }}</p>
+        @endif
+        <span class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-ink">
+            Read article <i data-lucide="arrow-up-right" class="size-4 text-brand transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+        </span>
+    </div>
+</article>
 @endforeach

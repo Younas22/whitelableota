@@ -274,7 +274,7 @@
                                                 </span>
                                             </label>
                                             <div class="image-upload-area" onclick="document.getElementById('featured_image').click()" 
-                                                 style="border: 2px dashed #dee2e6; padding: 20px; text-align: center; cursor: pointer; border-radius: 8px;">
+                                                 style="border: 2px dashed #DED6C9; padding: 20px; text-align: center; cursor: pointer; border-radius: 8px;">
                                                 <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
                                                 <p class="mb-0 text-muted">Click to upload new image</p>
                                                 <small class="text-muted">Max 2MB (JPG, PNG, GIF)</small>
