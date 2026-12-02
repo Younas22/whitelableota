@@ -82,6 +82,15 @@
                     </div>
                 </div>
 
+                <div class="es-field mt-3">
+                    <label class="form-label" for="notificationEmails">Notification Emails</label>
+                    <div class="es-input"><i class="bi bi-inbox"></i>
+                        <input type="text" class="form-control" id="notificationEmails" name="notification_emails" maxlength="1000"
+                               value="{{ $settings['notification_emails'] ?? '' }}" placeholder="contact@yourdomain.com, you@gmail.com"></div>
+                    <div class="form-text">New contact form enquiries are emailed here. Separate several addresses with commas.</div>
+                    <div class="invalid-feedback" id="notificationEmailsError"></div>
+                </div>
+
                 <div class="es-actions">
                     <button type="button" class="btn btn-outline-primary" id="testConnBtn"><i class="bi bi-plug me-1"></i>Test Connection</button>
                     <button type="submit" class="btn btn-primary" id="saveApiBtn"><i class="bi bi-check-lg me-1"></i>Save API Settings</button>
@@ -163,7 +172,7 @@
         form.querySelectorAll('.is-invalid').forEach(function (i) { i.classList.remove('is-invalid'); });
     }
     function showErrors(map) {
-        var fields = { resend_api_key: 'apiKey', sender_name: 'senderName', sender_email: 'senderEmail', test_email: 'testEmail', api_key: 'apiKey' };
+        var fields = { resend_api_key: 'apiKey', sender_name: 'senderName', sender_email: 'senderEmail', notification_emails: 'notificationEmails', test_email: 'testEmail', api_key: 'apiKey' };
         Object.keys(map || {}).forEach(function (k) {
             var id = fields[k]; if (!id) return;
             el(id).classList.add('is-invalid');
@@ -206,7 +215,7 @@
         if (!form.checkValidity()) { form.reportValidity(); return; }
         if (btn.disabled) return;
         window.tbp.busy(btn, true, 'Saving…');
-        var data = { sender_name: el('senderName').value.trim(), sender_email: el('senderEmail').value.trim() };
+        var data = { sender_name: el('senderName').value.trim(), sender_email: el('senderEmail').value.trim(), notification_emails: el('notificationEmails').value.trim() };
         if (el('apiKey').value.trim()) data.resend_api_key = el('apiKey').value.trim();
         post(urls.save, data)
             .then(function (j) {
