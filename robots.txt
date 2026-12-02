@@ -1,11 +1,12 @@
-Sitemap: https://travelbookingpanel.com/sitemap.xml
-
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /deploy.php
 
-# Block LinkedIn tracking parameter URLs
+# Block tracking-parameter duplicates
 Disallow: /*?trk=
-
-# Block common UTM/tracking parameter spam
 Disallow: /*?utm_source=
 Disallow: /*?ref=
+
+Sitemap: https://www.whitelabelota.com/sitemap.xml
