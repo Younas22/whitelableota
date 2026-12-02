@@ -11,6 +11,7 @@
          'points' => ['Personal account', 'Booking history', 'Reservations and profile management']],
     ];
 @endphp
+@php $panelShot = fn (string $k) => ($p = config("whitelabel.screenshots.$k")) && is_file(public_path($p)) ? asset('public/' . $p) : null; @endphp
 <section id="solutions" class="scroll-mt-24 bg-cream py-20 lg:py-28" aria-labelledby="panels-title">
     <div class="mx-auto max-w-7xl px-5 lg:px-8">
         <div class="max-w-3xl" data-reveal>
@@ -41,6 +42,9 @@
             {{-- Panels --}}
             <div class="lg:col-span-8" data-reveal>
                 {{-- Customer website --}}
+                @if($shot = $panelShot('website'))
+                <div role="tabpanel" id="panel-website" aria-labelledby="tab-website" data-tab-panel><img src="{{ $shot }}" alt="{{ config('app.name') }} Customer booking website" loading="lazy" decoding="async" width="1280" height="800" class="w-full rounded-3xl border border-ink/10 shadow-lift"></div>
+                @else
                 <div role="tabpanel" id="panel-website" aria-labelledby="tab-website" data-tab-panel class="overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-lift">
                     <div class="flex items-center gap-2 border-b border-ink/10 px-4 py-3"><span class="size-2.5 rounded-full bg-ink/15"></span><span class="size-2.5 rounded-full bg-ink/15"></span><span class="size-2.5 rounded-full bg-ink/15"></span><span class="ml-3 rounded-md bg-cream px-3 py-1 text-[0.7rem] text-ink/60">yourbrand.travel/hotels</span></div>
                     <div class="grid gap-0 md:grid-cols-[1.1fr_1fr]">
@@ -65,7 +69,12 @@
                     </div>
                 </div>
 
+                @endif
+
                 {{-- Admin panel --}}
+                @if($shot = $panelShot('admin'))
+                <div role="tabpanel" id="panel-admin" aria-labelledby="tab-admin" data-tab-panel hidden><img src="{{ $shot }}" alt="{{ config('app.name') }} Admin panel" loading="lazy" decoding="async" width="1280" height="800" class="w-full rounded-3xl border border-ink/10 shadow-lift"></div>
+                @else
                 <div role="tabpanel" id="panel-admin" aria-labelledby="tab-admin" data-tab-panel hidden class="overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-lift">
                     <div class="grid md:grid-cols-[180px_1fr]">
                         <aside class="hidden bg-ink p-5 text-white md:block">
@@ -99,7 +108,12 @@
                     </div>
                 </div>
 
+                @endif
+
                 {{-- Agent panel --}}
+                @if($shot = $panelShot('agent'))
+                <div role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" data-tab-panel hidden><img src="{{ $shot }}" alt="{{ config('app.name') }} Agent panel" loading="lazy" decoding="async" width="1280" height="800" class="w-full rounded-3xl border border-ink/10 shadow-lift"></div>
+                @else
                 <div role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" data-tab-panel hidden class="rounded-3xl bg-ink p-5 text-white shadow-lift sm:p-8">
                     <div class="flex flex-wrap items-center justify-between gap-4">
                         <div><p class="text-xs text-white/55">Agent workspace</p><p class="font-display text-xl font-extrabold">Skyline Travels · B2B</p></div>
@@ -126,7 +140,12 @@
                     </div>
                 </div>
 
+                @endif
+
                 {{-- Customer panel --}}
+                @if($shot = $panelShot('customer'))
+                <div role="tabpanel" id="panel-customer" aria-labelledby="tab-customer" data-tab-panel hidden><img src="{{ $shot }}" alt="{{ config('app.name') }} Customer panel" loading="lazy" decoding="async" width="1280" height="800" class="w-full rounded-3xl border border-ink/10 shadow-lift"></div>
+                @else
                 <div role="tabpanel" id="panel-customer" aria-labelledby="tab-customer" data-tab-panel hidden class="grid gap-5 rounded-3xl border border-ink/10 bg-white p-5 shadow-lift sm:p-8 md:grid-cols-[220px_1fr]">
                     <div class="rounded-2xl bg-cream p-5 text-center">
                         <span class="mx-auto grid size-16 place-items-center rounded-full bg-ink font-display text-xl font-extrabold text-white">SM</span>
@@ -147,6 +166,8 @@
                         </div>
                     </div>
                 </div>
+
+                @endif
 
                 {{-- Mobile: bullet points of the active tab --}}
                 @foreach($panels as $i => $p)

@@ -102,7 +102,7 @@ class ContactController extends Controller
 
             // Return response based on email results
             if ($emailsSent > 0) {
-                $message = 'Thank you for your message! I will contact you shortly.';
+                $message = 'Thank you for your message! We will contact you shortly.';
                 if (count($errors) > 0) {
                     $message .= ' (Some email notifications may have failed)';
                     Log::warning('Partial email failure', ['errors' => $errors]);
@@ -110,6 +110,7 @@ class ContactController extends Controller
                 
                 return response()->json([
                     'success' => true,
+                    'lead_id' => $contact->id,
                     'message' => $message,
                     'emails_sent' => $emailsSent,
                     'debug_info' => config('app.debug') ? $errors : null
@@ -120,7 +121,8 @@ class ContactController extends Controller
                 
                 return response()->json([
                     'success' => true, // Contact was saved
-                    'message' => 'Your message has been saved. However, there was an issue with email notifications. I will still receive and respond to your message.',
+                    'lead_id' => $contact->id,
+                    'message' => 'Your message has been saved. However, there was an issue with email notifications. We will still receive and respond to your message.',
                     'emails_sent' => 0,
                     'debug_info' => config('app.debug') ? $errors : null
                 ]);

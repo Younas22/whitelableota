@@ -77,7 +77,7 @@
                 <span class="font-semibold text-ink">Need another supplier?</span>
                 Integrations marked as custom are built by our team on request for your supplier contract — tell us which API you work with.
             </p>
-            <a href="#consultation" class="btn btn-md btn-primary shrink-0" data-magnetic>Explore Integrations <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
+            <a href="#consultation" class="btn btn-md btn-primary shrink-0" data-magnetic data-track="cta" data-track-label="Explore Integrations" data-track-location="ecosystem">Explore Integrations <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
         </div>
     </div>
 </section>

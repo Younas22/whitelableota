@@ -17,8 +17,8 @@
                 <h2 id="final-title" class="font-display text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">Your Travel Business Deserves Its Own Technology.</h2>
                 <p class="mt-6 max-w-lg text-white/65 sm:text-lg">Build your own branded travel platform and take control of your business.</p>
                 <div class="mt-10 flex flex-col gap-3 sm:flex-row">
-                    <a href="#pricing" class="btn btn-lg btn-primary" data-magnetic>Start Your OTA Business <i data-lucide="arrow-right" class="btn-arrow size-5"></i></a>
-                    <a href="#consultation" class="btn btn-lg btn-ghost-light" data-choose-package="Live Demo">Explore Live Demo</a>
+                    <a href="#consultation" class="btn btn-lg btn-primary" data-magnetic data-track="cta" data-track-label="Start Your OTA Business" data-track-location="final-cta">Start Your OTA Business <i data-lucide="arrow-right" class="btn-arrow size-5"></i></a>
+                    <a href="#consultation" class="btn btn-lg btn-ghost-light" data-choose-package="Live Demo" data-track="demo" data-track-location="final-cta">Explore Live Demo</a>
                 </div>
             </div>
         </div>

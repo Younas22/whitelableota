@@ -31,6 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initFaq();
     initTabs();
     initLoadMore();
+    initTracking();
+    initStickyCta();
     initConsultForm();
     if (desktopFx) {
         initCursor();
@@ -189,6 +191,7 @@ function initForm(form) {
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.success) {
+                trackLead(form, data);
                 form.reset();
                 status.dataset.state = 'success';
                 status.textContent = form.dataset.success || 'Thank you! An OTA expert will contact you within one business day.';
@@ -339,4 +342,76 @@ function initLoadMore() {
             btn.disabled = false;
         }
     });
+}
+
+/* ── Conversion tracking ─────────────────────────────────────────────────
+   Button clicks  → GA4 events: cta_click, pricing_cta_click, demo_request_click, whatsapp_click
+   Completed leads → GA4 generate_lead / demo_request_submitted + Google Ads conversions,
+                     sent once per lead id (transaction_id + sessionStorage guard).
+   Everything is also pushed to dataLayer for GTM. IDs: window.WLO_TRACK (views/common/partials/analytics). */
+const TRACK = window.WLO_TRACK || {};
+
+function track(event, params = {}) {
+    const payload = { ...params, page_path: location.pathname };
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event, ...payload });
+    if (typeof window.gtag === 'function') window.gtag('event', event, payload);
+}
+
+function adsConversion(label, extra = {}) {
+    if (!TRACK.ads || !label || typeof window.gtag !== 'function') return;
+    window.gtag('event', 'conversion', { send_to: `${TRACK.ads}/${label}`, ...extra });
+}
+
+function initTracking() {
+    document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-track]');
+        if (!el) return;
+        const type = el.dataset.track;
+        const params = {
+            cta_label: el.dataset.trackLabel || el.textContent.trim().replace(/\s+/g, ' ').slice(0, 60),
+            cta_location: el.dataset.trackLocation || el.closest('section[id]')?.id || 'page',
+        };
+        if (type === 'pricing') track('pricing_cta_click', { ...params, package: el.dataset.choosePackage });
+        else if (type === 'demo') track('demo_request_click', params);
+        else if (type === 'whatsapp') {
+            track('whatsapp_click', params);
+            adsConversion(TRACK.whatsapp); // click-based, kept separate from completed leads
+        } else track('cta_click', params);
+    });
+}
+
+function trackLead(form, data) {
+    const id = data && data.lead_id;
+    const key = `wlo_lead_${id}`;
+    if (!id) return;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* private mode */ }
+
+    const pkg = form.elements.package?.value || form.elements.service?.value || '';
+    const isDemo = /demo/i.test(pkg);
+    const params = {
+        lead_id: String(id),
+        form_name: form.dataset.formName || 'contact',
+        package: pkg,
+        business_type: form.elements.business_type?.value || '',
+        country: form.elements.country?.value || '',
+    };
+    track('generate_lead', params);
+    adsConversion(TRACK.lead, { transaction_id: `lead-${id}` });
+    if (isDemo) {
+        track('demo_request_submitted', params);
+        adsConversion(TRACK.demo, { transaction_id: `demo-${id}` });
+    }
+}
+
+/* Mobile sticky quote bar: shows after the hero, hides while the lead form is on screen */
+function initStickyCta() {
+    const bar = document.querySelector('[data-sticky-cta]');
+    const hero = document.querySelector('[data-hero]');
+    if (!bar || !hero || !('IntersectionObserver' in window)) return;
+    let pastHero = false, formVisible = false;
+    const update = () => bar.toggleAttribute('data-show', pastHero && !formVisible);
+    new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; update(); }).observe(hero);
+    const form = document.getElementById('consultation');
+    if (form) new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(form);
 }

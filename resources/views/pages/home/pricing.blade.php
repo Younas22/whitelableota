@@ -40,7 +40,7 @@
                     @endforeach
                 </ul>
 
-                <a href="#consultation" data-choose-package="{{ $plan['name'] }}"
+                <a href="#consultation" data-choose-package="{{ $plan['name'] }}" data-track="pricing" data-track-label="Choose {{ $plan['name'] }}" data-track-location="pricing"
                    class="btn btn-lg mt-8 w-full {{ $pop ? 'btn-primary' : 'btn-secondary' }}" @if($pop) data-magnetic @endif>
                     Choose {{ $plan['name'] }} <i data-lucide="arrow-right" class="btn-arrow size-5"></i>
                 </a>
@@ -52,5 +52,35 @@
             Not sure which package fits? <a href="#compare" class="font-semibold text-ink underline decoration-brand decoration-2 underline-offset-4 hover:text-brand">Compare packages</a>
             or <a href="#consultation" class="font-semibold text-ink underline decoration-brand decoration-2 underline-offset-4 hover:text-brand">talk to an OTA expert</a>.
         </p>
+
+        {{-- Purchase confidence: the six questions buyers ask before paying --}}
+        <div class="mt-16 rounded-[2rem] bg-cream p-6 sm:p-10" data-reveal>
+            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+                <div>
+                    <p class="eyebrow">Before you buy</p>
+                    <h3 class="mt-4 font-display text-2xl font-bold tracking-tight sm:text-3xl">Straight answers to the questions buyers ask.</h3>
+                </div>
+                <a href="#faq" class="text-sm font-semibold text-ink underline decoration-brand decoration-2 underline-offset-4">Read all FAQs</a>
+            </div>
+            <dl class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach([
+                    ['code-2',   'Do I get the source code?',      'Yes. Every package includes the full source code — the platform is yours.'],
+                    ['wallet',   'Any monthly subscription?',      'No. Each package is a one-time purchase in USD, with no monthly platform fee.'],
+                    ['plug',     'Which integrations are included?','Flights (Amadeus, Sabre, Duffel), hotels (Hotelbeds, WebBeds, Agoda) and payment gateways. Others on request.'],
+                    ['wrench',   'Can it be customized?',          'Yes. You can change anything in the code, and our team offers customization services.'],
+                    ['rocket',   'How is it installed?',           'We deploy it on your domain and hosting. Agency Pro and Enterprise Plus get priority installation.'],
+                    ['headset',  'What support do I get?',         'Basic support on Starter, priority support on Agency Pro, dedicated chat and technical help on Enterprise Plus.'],
+                ] as [$icon, $q, $a])
+                <div class="rounded-2xl bg-white p-5">
+                    <dt class="flex items-center gap-3 font-display font-bold text-ink"><span class="grid size-9 shrink-0 place-items-center rounded-xl bg-ink text-brand"><i data-lucide="{{ $icon }}" class="size-4"></i></span>{{ $q }}</dt>
+                    <dd class="mt-3 text-sm leading-relaxed text-ink/70">{{ $a }}</dd>
+                </div>
+                @endforeach
+            </dl>
+            <div class="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                <a href="#consultation" class="btn btn-md btn-primary" data-track="cta" data-track-label="Get Your Platform Quote" data-track-location="pricing-objections">Get Your Platform Quote <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
+                <a href="#compare" class="btn btn-md btn-secondary">Compare packages</a>
+            </div>
+        </div>
     </div>
 </section>

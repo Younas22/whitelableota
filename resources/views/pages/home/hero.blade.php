@@ -1,5 +1,10 @@
-{{-- SECTION 02 — Hero: headline + layered product showcase --}}
-<section class="relative overflow-hidden bg-white" aria-labelledby="hero-title">
+{{-- SECTION 02 — Hero: value proposition, primary quote CTA, product showcase --}}
+@php
+    $starter = collect($site['plans'])->first();
+    $wa = wlo_whatsapp_url();
+    $heroShot = ($p = config('whitelabel.screenshots.hero')) && is_file(public_path($p)) ? asset('public/' . $p) : null;
+@endphp
+<section class="relative overflow-hidden bg-white" aria-labelledby="hero-title" data-hero>
     {{-- geometric backdrop --}}
     <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[44%] bg-cream lg:block" aria-hidden="true"></div>
     <svg class="pointer-events-none absolute top-16 right-[6%] hidden size-[420px] text-ink/10 lg:block" viewBox="0 0 400 400" fill="none" aria-hidden="true">
@@ -7,11 +12,11 @@
         <circle cx="200" cy="200" r="140" stroke="currentColor" stroke-dasharray="2 8"/>
     </svg>
 
-    <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pt-14 pb-32 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pt-20 lg:pb-36">
+    <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pt-10 pb-32 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pt-16 lg:pb-36">
         {{-- Copy --}}
         <div class="lg:col-span-6 xl:col-span-5" data-stagger>
-            <p class="eyebrow" data-reveal>White-label travel technology</p>
-            <h1 id="hero-title" class="mt-6 font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-ink sm:text-6xl xl:text-[4.4rem]" data-reveal>
+            <p class="eyebrow" data-reveal>White-label travel booking software</p>
+            <h1 id="hero-title" class="mt-5 font-display text-[2.45rem] leading-[1.03] font-extrabold tracking-[-0.035em] text-ink sm:text-6xl xl:text-[4rem]" data-reveal>
                 Your Travel Business.<br>
                 Your Rules.<br>
                 <span class="relative inline-block">
@@ -19,25 +24,43 @@
                     <svg class="absolute -bottom-2 left-0 h-3 w-full text-brand" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9c60-6 180-8 296-3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
                 </span>
             </h1>
-            <p class="mt-7 font-display text-xl font-bold text-ink sm:text-2xl" data-reveal>Built to Grow.</p>
-            <p class="mt-4 max-w-xl text-base leading-relaxed text-ink/70 sm:text-lg" data-reveal>
-                Launch your own branded travel booking platform with powerful flight, hotel, tour and visa management,
-                global supplier connections and complete business control.
+            <p class="mt-6 max-w-xl text-base leading-relaxed text-ink/75 sm:text-lg" data-reveal>
+                <span class="font-semibold text-ink">Built to Grow.</span>
+                A ready-made, fully branded booking website and back-office for <span class="font-semibold text-ink">travel agencies, tour operators and Umrah businesses</span> —
+                sell flights, hotels, tours and visas online under your own name.
             </p>
-            <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" data-reveal>
-                <a href="#platform" class="btn btn-lg btn-primary" data-magnetic>
-                    <span class="btn-label">Explore the Platform</span> <i data-lucide="arrow-right" class="btn-arrow size-5"></i>
+
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" data-reveal>
+                <a href="#consultation" class="btn btn-lg btn-primary" data-magnetic data-track="cta" data-track-label="Get Your Platform Quote" data-track-location="hero">
+                    <span class="btn-label">Get Your Platform Quote</span> <i data-lucide="arrow-right" class="btn-arrow size-5"></i>
                 </a>
-                <a href="#consultation" class="btn btn-lg btn-secondary" data-choose-package="Live Demo">View Live Demo</a>
+                <a href="#consultation" class="btn btn-lg btn-secondary" data-choose-package="Live Demo" data-track="demo" data-track-location="hero">View Live Demo</a>
             </div>
-            <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-ink/70" data-reveal>
-                @foreach(['One-time purchase', 'Full source code', 'B2B + B2C ready'] as $p)
-                <li class="flex items-center gap-2"><span class="grid size-5 place-items-center rounded-full bg-ink text-brand"><i data-lucide="check" class="size-3"></i></span>{{ $p }}</li>
+
+            <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink/70" data-reveal>
+                <span>From <s class="text-ink/45">${{ number_format($starter['was']) }}</s> <span class="font-display text-base font-extrabold text-ink">${{ number_format($starter['price']) }}</span> one-time</span>
+                <span class="rounded-md bg-brand px-2 py-0.5 text-xs font-bold text-ink">Save 20%</span>
+                @if($wa)
+                <a href="{{ $wa }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold text-ink underline decoration-brand decoration-2 underline-offset-4 hover:text-ink/70" data-track="whatsapp" data-track-location="hero">
+                    <i data-lucide="message-circle" class="size-4 text-brand"></i> Ask on WhatsApp
+                </a>
+                @endif
+            </p>
+
+            <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 text-sm font-medium text-ink/75 sm:flex sm:flex-wrap" data-reveal>
+                @foreach(['One-time purchase', 'No monthly fees', 'Full source code', 'B2B + B2C ready'] as $p)
+                <li class="flex items-center gap-2"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-brand"><i data-lucide="check" class="size-3"></i></span>{{ $p }}</li>
                 @endforeach
             </ul>
         </div>
 
-        {{-- Product showcase --}}
+        {{-- Product showcase (real screenshot when config('whitelabel.screenshots.hero') points to a file) --}}
+        @if($heroShot)
+        <div class="relative lg:col-span-6 xl:col-span-7" data-reveal>
+            <img src="{{ $heroShot }}" alt="{{ config('app.name') }} booking website and admin panel" width="1280" height="800" fetchpriority="high"
+                 class="w-full rounded-2xl border border-ink/10 shadow-lift">
+        </div>
+        @else
         <div class="relative lg:col-span-6 xl:col-span-7" data-parallax data-reveal>
             <div class="relative mx-auto max-w-[640px] lg:mr-0 lg:ml-auto">
 
@@ -133,5 +156,6 @@
                 </div>
             </div>
         </div>
+        @endif
     </div>
 </section>

@@ -70,6 +70,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap">
     <link rel="stylesheet" href="{{ asset('public/assets/css/font-awesome.min.css') }}" media="print" onload="this.media='all'">
+    @include('common.partials.analytics')
     @if($appCss)<link rel="stylesheet" href="{{ asset('public/build/' . $appCss) }}">@endif
     @if($appJs)<script type="module" src="{{ asset('public/build/' . $appJs) }}"></script>@endif
 </head>
@@ -126,8 +127,8 @@
         </ul>
 
         <div class="flex items-center gap-2.5">
-            <a href="{{ $home }}#consultation" class="btn btn-sm btn-secondary hidden sm:inline-flex" data-choose-package="Live Demo">Live Demo</a>
-            <a href="{{ $home }}#pricing" class="btn btn-sm btn-primary hidden sm:inline-flex">Get Started <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
+            <a href="{{ $home }}#consultation" class="btn btn-sm btn-secondary hidden sm:inline-flex" data-choose-package="Live Demo" data-track="demo" data-track-location="nav">Live Demo</a>
+            <a href="{{ $home }}#consultation" class="btn btn-sm btn-primary hidden sm:inline-flex" data-track="cta" data-track-label="Get a Quote" data-track-location="nav">Get a Quote <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
             <button type="button" class="grid size-11 place-items-center rounded-xl border border-ink/15 text-ink transition hover:border-ink lg:hidden" data-drawer-open aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">
                 <i data-lucide="menu" class="size-5"></i>
             </button>
@@ -166,8 +167,9 @@
             @endforeach
         </div>
         <div class="grid gap-3 border-t border-ink/10 p-5">
-            <a href="{{ $home }}#pricing" class="btn btn-md btn-primary w-full">Get Started <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
-            <a href="{{ $home }}#consultation" class="btn btn-md btn-secondary w-full" data-choose-package="Live Demo">Live Demo</a>
+            <a href="{{ $home }}#consultation" class="btn btn-md btn-primary w-full" data-track="cta" data-track-label="Get a Quote" data-track-location="mobile-menu">Get a Quote <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
+            <a href="{{ $home }}#consultation" class="btn btn-md btn-secondary w-full" data-choose-package="Live Demo" data-track="demo" data-track-location="mobile-menu">Live Demo</a>
+            @if($wa = wlo_whatsapp_url())<a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-md btn-dark w-full" data-track="whatsapp" data-track-location="mobile-menu"><i data-lucide="message-circle" class="size-4 text-brand"></i> WhatsApp us</a>@endif
         </div>
     </div>
 </div>

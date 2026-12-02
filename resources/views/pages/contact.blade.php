@@ -83,7 +83,7 @@
         {{-- Left: channels + next steps --}}
         <div class="grid content-start gap-5 lg:col-span-5" data-stagger>
             @foreach($channels as $c)
-            <a href="{{ $c['href'] }}" @if($c['external']) target="_blank" rel="noopener" @endif
+            <a href="{{ $c['href'] }}" @if($c['external']) target="_blank" rel="noopener" @endif @if($c['label'] === 'WhatsApp') data-track="whatsapp" data-track-location="contact" @endif
                class="group flex items-center gap-4 rounded-3xl border border-ink/10 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-lift" data-reveal>
                 <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-cream text-ink transition group-hover:bg-ink group-hover:text-brand"><i data-lucide="{{ $c['icon'] }}" class="size-5"></i></span>
                 <span class="min-w-0 flex-1">
@@ -121,7 +121,7 @@
 
         {{-- Right: message form --}}
         <div class="lg:col-span-7" data-reveal>
-            <form action="{{ route('contact.store') }}" method="POST" novalidate data-consult-form
+            <form action="{{ route('contact.store') }}" method="POST" novalidate data-consult-form data-form-name="contact"
                   data-success="Thank you! Your message has been sent — we'll reply within one business day."
                   class="grid gap-5 rounded-[2rem] bg-white p-7 shadow-lift sm:grid-cols-2 sm:p-10">
                 @csrf

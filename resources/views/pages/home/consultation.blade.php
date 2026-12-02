@@ -6,7 +6,7 @@
 <section id="consultation" class="scroll-mt-24 bg-cream py-20 lg:py-28" aria-labelledby="consult-title">
     <div class="mx-auto max-w-7xl px-5 lg:px-8">
         <div class="grid overflow-hidden rounded-[2rem] bg-white shadow-lift lg:grid-cols-12">
-            <div class="relative overflow-hidden bg-ink p-8 text-white sm:p-12 lg:col-span-5" data-reveal>
+            <div class="relative order-last overflow-hidden bg-ink p-8 text-white sm:p-12 lg:order-none lg:col-span-5" data-reveal>
                 <svg class="pointer-events-none absolute -right-24 -bottom-24 size-80 text-white/10" viewBox="0 0 200 200" fill="none" aria-hidden="true">
                     <circle cx="100" cy="100" r="99" stroke="currentColor" stroke-dasharray="2 6"/><circle cx="100" cy="100" r="60" stroke="currentColor" stroke-dasharray="2 6"/>
                 </svg>
@@ -18,11 +18,30 @@
                     <li class="flex items-start gap-3"><span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand text-ink"><i data-lucide="check" class="size-3"></i></span>{{ $b }}</li>
                     @endforeach
                 </ul>
+                @php $wa = wlo_whatsapp_url(); @endphp
+                <div class="relative mt-10 grid gap-3 border-t border-white/10 pt-8">
+                    <p class="text-sm font-semibold text-white/80">Prefer another way?</p>
+                    <a href="#consultation" data-choose-package="Live Demo" data-track="demo" data-track-location="consultation"
+                       class="flex items-center gap-3 rounded-2xl border border-white/15 px-4 py-3 text-sm font-semibold transition hover:border-brand">
+                        <i data-lucide="layout-dashboard" class="size-5 text-brand"></i> Request a live demo instead
+                    </a>
+                    @if($wa)
+                    <a href="{{ $wa }}" target="_blank" rel="noopener" data-track="whatsapp" data-track-location="consultation"
+                       class="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:bg-cream">
+                        <i data-lucide="message-circle" class="size-5 text-brand"></i> Chat with us on WhatsApp
+                    </a>
+                    @endif
+                </div>
             </div>
 
-            <form action="{{ route('contact.store') }}" method="POST" novalidate data-consult-form class="grid gap-5 p-8 sm:grid-cols-2 sm:p-12 lg:col-span-7" data-reveal>
+            <form action="{{ route('contact.store') }}" method="POST" novalidate data-consult-form data-form-name="consultation" class="grid gap-5 p-8 sm:grid-cols-2 sm:p-12 lg:col-span-7" data-reveal>
                 @csrf
                 <input type="hidden" name="form" value="consultation">
+                <div class="sm:col-span-2 lg:hidden">
+                    <p class="eyebrow">Free consultation</p>
+                    <p class="mt-3 font-display text-2xl font-bold tracking-tight">Get your platform quote</p>
+                    <p class="mt-1 text-sm text-ink/65">5 quick fields · reply within one business day</p>
+                </div>
 
                 <div class="sm:col-span-2">
                     <label for="c-name" class="field-label">Full Name</label>
@@ -63,9 +82,9 @@
                 </div>
 
                 <div class="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="text-xs text-ink/55">We reply within one business day. No spam, ever.</p>
+                    <p class="text-xs text-ink/55">Takes 30 seconds. We reply within one business day — no spam.</p>
                     <button type="submit" class="btn btn-lg btn-primary w-full sm:w-auto" data-magnetic>
-                        <span class="btn-label inline-flex items-center gap-2">Talk to an OTA Expert <i data-lucide="send" class="size-4"></i></span>
+                        <span class="btn-label inline-flex items-center gap-2">Get Your Platform Quote <i data-lucide="send" class="size-4"></i></span>
                     </button>
                 </div>
                 <p data-form-status role="status" aria-live="polite"

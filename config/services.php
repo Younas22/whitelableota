@@ -40,4 +40,14 @@ return [
         'conversion_label' => env('GOOGLE_ADS_CONVERSION_LABEL'),
     ],
 
+
+    // Conversion tracking. GA4 / GTM IDs can also be set in Admin → Website Settings → System.
+    'analytics' => [
+        'ga4_id'             => env('GA4_MEASUREMENT_ID'),
+        'gtm_id'             => env('GTM_CONTAINER_ID'),
+        'google_ads_id'      => env('GOOGLE_ADS_ID'),            // e.g. AW-123456789
+        'ads_lead_label'     => env('GOOGLE_ADS_LEAD_LABEL'),    // completed lead form
+        'ads_demo_label'     => env('GOOGLE_ADS_DEMO_LABEL'),    // completed demo request
+        'ads_whatsapp_label' => env('GOOGLE_ADS_WHATSAPP_LABEL'), // WhatsApp click (optional)
+    ],
 ];

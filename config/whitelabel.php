@@ -139,6 +139,16 @@ return [
          'a' => 'Starter includes basic support, Agency Pro includes priority support, and Enterprise Plus includes dedicated chat support and technical assistance.'],
     ],
 
+    // Real product screenshots. Put files under public/ (e.g. public/assets/images/product/hero.webp)
+    // and set the path relative to public/. Empty or missing files fall back to the built-in UI mockups.
+    'screenshots' => [
+        'hero'     => 'assets/images/product/hero.webp',
+        'website'  => 'assets/images/product/customer-website.webp',
+        'admin'    => 'assets/images/product/admin-panel.webp',
+        'agent'    => 'assets/images/product/agent-panel.webp',
+        'customer' => 'assets/images/product/customer-panel.webp',
+    ],
+
     // Section 11 — verified customer testimonials only. Leave empty until approved stories are available.
     // Format: ['quote' => '', 'name' => '', 'role' => '', 'company' => '', 'logo' => 'assets/...']
     'testimonials' => [],
