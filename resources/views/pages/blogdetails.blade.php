@@ -113,7 +113,7 @@
             </details>
 
             <article class="article-body" data-article-body>
-                {!! $post->content !!}
+                {!! $post->rendered_content !!}
             </article>
 
             @if($post->tags && $post->tags->count())
