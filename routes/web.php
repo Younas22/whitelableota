@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\PagesController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\SitemapController;
 
 // Admin login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -30,6 +31,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/contacts/bulk-archive', [ContactController::class, 'bulkArchive'])->name('admin.contacts.bulk-archive');
     Route::post('/admin/contacts/bulk-delete', [ContactController::class, 'bulkDelete'])->name('admin.contacts.bulk-delete');
 });
+
+// SEO
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Blog detail — keep LAST (catch-all slug)
 Route::get('/{slug}', [PagesController::class, 'blogdetail'])->name('blog.details');
