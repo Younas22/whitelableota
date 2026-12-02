@@ -167,6 +167,44 @@ class BlogPost extends Model
         return $this->featured_image ? asset('public/' . $this->featured_image) : asset('images/default-blog.jpg');
     }
 
+
+    /**
+     * Post content for display. Internal links that point to a blog post which is
+     * not published yet (e.g. scheduled) are shown as plain text, so readers never
+     * hit a 404. They become clickable automatically once that post goes live.
+     */
+    public function getRenderedContentAttribute(): string
+    {
+        $html = (string) $this->content;
+        if ($html === '' || stripos($html, '<a') === false) {
+            return $html;
+        }
+
+        $pattern = '~<a\s[^>]*href=["\'](?:https?://(?:www\.)?' . preg_quote(request()->getHost() ?: 'localhost', '~')
+            . ')?/([a-z0-9][a-z0-9-]*)/?(?:#[^"\']*)?["\'][^>]*>(.*?)</a>~is';
+        $pattern = str_replace('(?:www\\.)?www\\.', '(?:www\\.)?', $pattern);
+
+        if (!preg_match_all($pattern, $html, $m)) {
+            return $html;
+        }
+
+        $hidden = static::query()
+            ->whereIn('slug', array_unique($m[1]))
+            ->where(function ($q) {
+                $q->where('status', '!=', 'published')->orWhereNull('published_at');
+            })
+            ->pluck('slug')
+            ->flip();
+
+        if ($hidden->isEmpty()) {
+            return $html;
+        }
+
+        return preg_replace_callback($pattern, function ($a) use ($hidden) {
+            return isset($hidden[$a[1]]) ? $a[2] : $a[0];
+        }, $html);
+    }
+
     // Methods
     public function publish()
     {
