@@ -193,7 +193,22 @@ public function updateEmail(Request $request)
         'resend_api_key' => [Setting::getValue('resend_api_key', 'email') ? 'nullable' : 'required', 'string', 'starts_with:re_'],
         'sender_name' => 'required|string|max:255',
         'sender_email' => 'required|email',
+        // Where new contact / consultation enquiries are sent (comma separated)
+        'notification_emails' => 'nullable|string|max:1000',
     ]);
+    if (array_key_exists('notification_emails', $validated)) {
+        $list = collect(preg_split('/[\s,;]+/', (string) $validated['notification_emails']))
+            ->map(fn ($e) => strtolower(trim($e)))->filter()->unique()->values();
+        $bad = $list->reject(fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
+        if ($bad->isNotEmpty()) {
+            $msg = 'Invalid email: ' . $bad->implode(', ');
+            if ($request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg, 'errors' => ['notification_emails' => [$msg]]], 422);
+            }
+            return back()->withErrors(['notification_emails' => $msg]);
+        }
+        $validated['notification_emails'] = $list->implode(', ');
+    }
     if (empty($validated['resend_api_key'])) {
         $validated['resend_api_key'] = Setting::getValue('resend_api_key', 'email');
     }
