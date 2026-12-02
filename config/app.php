@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Timezone in which admins type the blog "Scheduled Date/Time".
+    'blog_schedule_timezone' => env('BLOG_SCHEDULE_TIMEZONE', 'Asia/Karachi'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
