@@ -200,7 +200,8 @@ class PagesController extends Controller
 
     public function blogdetail($slug)
 {
-    $post = BlogPost::with(['category', 'author', 'tags', 'comments.author'])
+    // Only approved, top-level comments are shown publicly
+    $post = BlogPost::with(['category', 'author', 'tags', 'comments' => fn ($q) => $q->approved()->topLevel()->with('user')->latest()])
                    ->where('slug', $slug)
                    ->where('status', 'published')
                    ->firstOrFail();
@@ -208,7 +209,7 @@ class PagesController extends Controller
     // Increment views
     $post->incrementViews();
 
-    // Get related posts
+    // Related posts: same category first, topped up with the latest articles
     $relatedPosts = BlogPost::with(['category', 'author'])
                           ->where('status', 'published')
                           ->where('id', '!=', $post->id)
@@ -216,6 +217,16 @@ class PagesController extends Controller
                           ->latest('published_at')
                           ->limit(3)
                           ->get();
+    if ($relatedPosts->count() < 3) {
+        $relatedPosts = $relatedPosts->concat(
+            BlogPost::with(['category', 'author'])
+                ->where('status', 'published')
+                ->whereNotIn('id', $relatedPosts->pluck('id')->push($post->id))
+                ->latest('published_at')
+                ->limit(3 - $relatedPosts->count())
+                ->get()
+        );
+    }
 
 
                           // SEO metadata

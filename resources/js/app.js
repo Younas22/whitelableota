@@ -6,7 +6,7 @@ import {
     Headset, Plug, Infinity as InfinityIcon, Wallet, ShieldCheck, Car, Ship, Sailboat, TrainFront, ParkingCircle,
     PlaneLanding, CreditCard, CardSim, Compass, Rocket, Settings2, Package, Search, Calendar, Star, TrendingUp,
     BarChart3, Bell, MapPin, Clock, Minus, Plus, Mail, Phone, MessageCircle,
-    Building2, Sparkles, Layers, Wrench, CircleCheck, Send, Store,
+    Building2, Sparkles, Layers, Wrench, CircleCheck, Send, Store, Link,
 } from 'lucide';
 
 const icons = {
@@ -15,7 +15,7 @@ const icons = {
     Headset, Plug, Infinity: InfinityIcon, Wallet, ShieldCheck, Car, Ship, Sailboat, TrainFront, ParkingCircle,
     PlaneLanding, CreditCard, CardSim, Compass, Rocket, Settings2, Package, Search, Calendar, Star, TrendingUp,
     BarChart3, Bell, MapPin, Clock, Minus, Plus, Mail, Phone, MessageCircle,
-    Building2, Sparkles, Layers, Wrench, CircleCheck, Send, Store,
+    Building2, Sparkles, Layers, Wrench, CircleCheck, Send, Store, Link,
 };
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initLoadMore();
     initTracking();
     initStickyCta();
+    initArticle();
     initConsultForm();
     if (desktopFx) {
         initCursor();
@@ -414,4 +415,79 @@ function initStickyCta() {
     new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; update(); }).observe(hero);
     const form = document.getElementById('consultation');
     if (form) new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(form);
+}
+
+/* Blog article: table of contents + scroll spy, reading progress, copy link */
+function initArticle() {
+    const body = document.querySelector('[data-article-body]');
+    if (!body) return;
+
+    // Reading progress (top bar + TOC percentage)
+    const topBar = document.querySelector('[data-read-progress]');
+    const pct = document.querySelector('[data-read-pct]');
+    const bar = document.querySelector('[data-read-bar]');
+    const progress = () => {
+        const r = body.getBoundingClientRect();
+        const total = r.height - window.innerHeight * 0.6;
+        const p = Math.max(0, Math.min(1, (window.innerHeight * 0.25 - r.top) / Math.max(total, 1)));
+        const v = `${Math.round(p * 100)}%`;
+        if (topBar) topBar.style.width = v;
+        if (bar) bar.style.width = v;
+        if (pct) pct.textContent = v;
+    };
+    window.addEventListener('scroll', progress, { passive: true });
+    window.addEventListener('resize', progress);
+    progress();
+
+    // Table of contents from h2/h3
+    const headings = [...body.querySelectorAll('h2, h3')].filter((h) => h.textContent.trim());
+    if (headings.length >= 2) {
+        const used = new Set();
+        headings.forEach((h, i) => {
+            if (!h.id) {
+                let id = h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || `section-${i}`;
+                while (used.has(id) || document.getElementById(id)) id = `${id}-${i}`;
+                h.id = id;
+            }
+            used.add(h.id);
+        });
+        document.querySelectorAll('[data-toc]').forEach((nav) => {
+            const list = document.createElement('ol');
+            headings.forEach((h) => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = `#${h.id}`;
+                a.textContent = h.textContent.trim();
+                a.className = `toc-link${h.tagName === 'H3' ? ' is-sub' : ''}`;
+                a.addEventListener('click', () => nav.closest('details')?.removeAttribute('open'));
+                li.appendChild(a);
+                list.appendChild(li);
+            });
+            nav.appendChild(list);
+        });
+        document.querySelectorAll('[data-toc-wrap]').forEach((w) => w.removeAttribute('hidden'));
+
+        const links = [...document.querySelectorAll('.toc-link')];
+        const setActive = (id) => links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`));
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver((entries) => {
+                entries.filter((e) => e.isIntersecting).forEach((e) => setActive(e.target.id));
+            }, { rootMargin: '-110px 0px -65% 0px' });
+            headings.forEach((h) => io.observe(h));
+        }
+    }
+
+    // Copy link
+    document.querySelectorAll('[data-copy-link]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const label = btn.querySelector('[data-copy-label]');
+            try {
+                await navigator.clipboard.writeText(btn.dataset.copyLink);
+                if (label) label.textContent = 'Copied!';
+            } catch {
+                window.prompt('Copy this link:', btn.dataset.copyLink);
+            }
+            setTimeout(() => { if (label) label.textContent = 'Copy link'; }, 2000);
+        });
+    });
 }
