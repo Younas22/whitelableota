@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Canonical host: send whitelabelota.com to https://www.whitelabelota.com (301)
+    RewriteCond %{HTTP_HOST} ^whitelabelota\.com$ [NC]
+    RewriteRule ^ https://www.whitelabelota.com%{REQUEST_URI} [L,R=301]
+
     # Block web access to non-public project files (logs, vendor, config, .env, etc.)
     RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor|node_modules|whitelableota)/ - [F,L]
     RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js|README\.md|\.env.*)$ - [F,L]
