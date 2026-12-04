@@ -23,6 +23,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        // One canonical host for SEO: https://www.whitelabelota.com
+        $host = strtolower((string) request()->getHost());
+        if (in_array($host, (array) config('app.canonical_hosts', []), true) && config('app.canonical_url')) {
+            \Illuminate\Support\Facades\URL::forceRootUrl(config('app.canonical_url'));
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         \Event::listen(RequestHandled::class, function (RequestHandled $event) {
             if (isset($event->response->exception) && 
                 $event->response->exception instanceof \Illuminate\Session\TokenMismatchException) {
