@@ -54,6 +54,11 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Public canonical address. When the site is opened on any of these hosts,
+    // all generated links and <link rel="canonical"> use this exact URL.
+    'canonical_url'   => 'https://www.whitelabelota.com',
+    'canonical_hosts' => ['whitelabelota.com', 'www.whitelabelota.com'],
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
