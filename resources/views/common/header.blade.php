@@ -54,6 +54,7 @@
     <meta name="theme-color" content="#242424">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}">
+    @if(!empty($seo['robots']) || request()->filled('search') || request()->filled('category'))<meta name="robots" content="{{ $seo['robots'] ?? 'noindex, follow' }}">@endif
     <link rel="icon" type="image/png" href="{{ $siteFaviconUrl }}">
 
     @if(isset($schema))
