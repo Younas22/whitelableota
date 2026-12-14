@@ -120,7 +120,7 @@
             <div class="mt-10 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-6">
                 <span class="mr-1 text-sm font-semibold text-ink/60">Tags:</span>
                 @foreach($post->tags as $tag)
-                <a href="{{ route('blog', ['search' => $tag->name]) }}" class="chip !px-3 !py-1.5 transition hover:border-ink">#{{ $tag->name }}</a>
+                <a href="{{ route('blog', ['search' => $tag->name]) }}" rel="nofollow" class="chip !px-3 !py-1.5 transition hover:border-ink">#{{ $tag->name }}</a>
                 @endforeach
             </div>
             @endif
