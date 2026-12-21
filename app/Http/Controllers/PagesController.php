@@ -25,8 +25,8 @@ class PagesController extends Controller
     public function home()
     {
         $seo = $this->seo(
-            'WhiteLabelOTA — White-Label Travel Booking Platform for Travel Businesses',
-            'Launch your own branded travel booking platform with flight, hotel, tour, Umrah and visa modules, admin, agent and customer panels, global supplier APIs and full source code. One-time purchase.'
+            'White Label OTA & Travel Booking Platform | WhiteLabelOTA',
+            'Launch a branded travel booking website with flights, hotels, tours, Umrah and visa modules, B2B agent portal, supplier APIs and full source code.'
         );
 
         $site = config('whitelabel');
@@ -60,14 +60,14 @@ class PagesController extends Controller
 
     public function contact()
     {
-        $seo = $this->seo('Contact Us - ' . config('app.name'), 'Get in touch with us.', 'contact');
+        $seo = $this->seo('Contact WhiteLabelOTA | Get a Travel Platform Quote or Demo', 'Contact WhiteLabelOTA for a quote or live demo of our white label travel booking platform with flights, hotels, Umrah, B2B portal and full source code.', 'contact');
         $schema = [];
         return view('pages.contact', compact('seo', 'schema'));
     }
 
     public function blog(Request $request)
     {
-        $seo = $this->seo('Blog - ' . config('app.name'), 'Latest articles, guides and news.', 'blogs');
+        $seo = $this->seo('Travel Technology Blog & OTA Guides | WhiteLabelOTA', 'Guides on starting an online travel agency, white label travel platforms, GDS, NDC and hotel APIs, B2B portals, Umrah software and travel marketing.', 'blogs');
         $schema = [];
 
         // Get featured post (most recent or manually featured)
