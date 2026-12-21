@@ -91,11 +91,11 @@
         {{-- Featured article --}}
         @if($featuredPost && !$filtering && $blogs->currentPage() === 1)
         <article class="group relative mb-14 grid overflow-hidden rounded-[2rem] bg-ink text-white lg:grid-cols-12" data-reveal>
-            <div class="relative grid aspect-[16/10] place-items-center overflow-hidden bg-cream lg:col-span-7 lg:aspect-auto lg:min-h-[420px]">
-                <i data-lucide="layers" class="size-12 text-ink/20"></i>
+            <div class="relative grid place-items-center overflow-hidden bg-ink lg:col-span-7" style="aspect-ratio:1200/630;align-self:center">
+                <i data-lucide="layers" class="size-12" style="color:rgba(255,255,255,.2)"></i>
                 @if($featuredPost->featured_image)
-                <img src="{{ asset('public/' . $featuredPost->featured_image) }}" alt="" width="1200" height="750" decoding="async" fetchpriority="high" onerror="this.remove()"
-                     class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105">
+                <img src="{{ asset('public/' . $featuredPost->featured_image) }}" alt="{{ $featuredPost->title }}" width="1200" height="630" decoding="async" fetchpriority="high" onerror="this.remove()"
+                     class="absolute inset-0 size-full" style="object-fit:contain">
                 @endif
             </div>
             <div class="flex flex-col p-7 sm:p-10 lg:col-span-5">
