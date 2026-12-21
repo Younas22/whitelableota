@@ -52,10 +52,11 @@
     .bd-toc-pct { font-size: .75rem; font-weight: 700; color: var(--color-ink); background: #fff; border-radius: 999px; padding: .2rem .6rem; }
     .bd-toc-bar { margin: .85rem .35rem 0; height: 4px; border-radius: 999px; background: rgba(36,36,36,.08); overflow: hidden; }
     .bd-toc-bar > div { height: 100%; width: 0; border-radius: 999px; background: var(--color-brand); transition: width .15s; }
-    .bd-toc nav { margin-top: .85rem; max-height: calc(100vh - 21rem); overflow-y: auto; scrollbar-width: none; padding-right: .1rem; }
+    .bd-toc nav { position: relative; margin-top: .85rem; max-height: calc(100vh - 13rem); overflow-y: auto; scrollbar-width: none; padding-right: .1rem; }
     .bd-toc nav::-webkit-scrollbar { display: none; }
     .bd-toc ol { list-style: none; margin: 0; padding: 0; counter-reset: bdtoc; display: grid; gap: .15rem; }
     .bd-toc li { margin: 0; }
+    .bd-toc nav.bd-more { -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent); }
     .bd-toc .toc-link { display: flex; gap: .6rem; align-items: flex-start; border: 0; border-radius: .75rem; padding: .5rem .6rem; font-size: .875rem; line-height: 1.4; color: rgba(36,36,36,.68); text-decoration: none; transition: background .15s, color .15s; }
     .bd-toc .toc-link:not(.is-sub)::before { counter-increment: bdtoc; content: counter(bdtoc, decimal-leading-zero); flex: none; min-width: 1.6rem; font-size: .72rem; font-weight: 700; line-height: 1.6; color: rgba(36,36,36,.35); }
     .bd-toc .toc-link.is-sub { padding: .3rem .6rem .3rem 2.75rem; font-size: .8rem; position: relative; }
@@ -84,6 +85,15 @@
     .bd-main .article-body { font-size: 1.1rem; line-height: 1.85; }
     .bd-main .article-body table { display: block; width: 100%; overflow-x: auto; }
 </style>
+
+<script>
+    document.addEventListener('scroll', function () {
+        var a = document.querySelector('.bd-toc .toc-link.is-active'); if (!a) return;
+        var n = a.closest('nav'), top = a.offsetTop - n.scrollTop;
+        if (top < 0 || top > n.clientHeight - 48) n.scrollTo({ top: a.offsetTop - n.clientHeight / 3, behavior: 'smooth' });
+        n.classList.toggle('bd-more', n.scrollTop + n.clientHeight < n.scrollHeight - 4);
+    }, { passive: true });
+</script>
 
 {{-- Reading progress --}}
 <div class="fixed inset-x-0 top-0 z-[70] h-1 bg-transparent" aria-hidden="true">
@@ -163,20 +173,20 @@
 
         {{-- Sidebar (desktop) --}}
         <aside class="bd-side" aria-label="Table of contents">
-            <div class="bd-sticky">
-                <div class="bd-toc" data-toc-wrap hidden>
-                    <div class="bd-toc-head">
-                        <p class="bd-toc-title"><i data-lucide="list" class="size-4 text-brand"></i>On this page</p>
-                        <span class="bd-toc-pct" data-read-pct>0%</span>
-                    </div>
-                    <div class="bd-toc-bar"><div data-read-bar></div></div>
-                    <nav data-toc></nav>
-                </div>
-                <div class="bd-cta">
+                <div class="bd-cta mb-6">
                     <p class="t">Launch your own travel platform</p>
                     <p class="s">One-time price · full source code · from ${{ number_format($site['plans'][0]['price']) }}</p>
                     <a href="{{ route('home') }}#consultation" class="btn btn-md btn-primary mt-4 w-full" data-track="cta" data-track-label="Get Your Platform Quote" data-track-location="blog-sidebar">Get a Quote <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
                     <a href="{{ route('home') }}#consultation" class="mt-3 block text-center text-sm font-semibold text-white/80 underline decoration-brand underline-offset-4 hover:text-white" data-choose-package="Live Demo" data-track="demo" data-track-location="blog-sidebar">or request a live demo</a>
+                </div>
+            <div class="bd-sticky">
+                <div class="bd-toc" data-toc-wrap hidden>
+                    <div class="bd-toc-head">
+                        <p class="bd-toc-title">On this page</p>
+                        <span class="bd-toc-pct" data-read-pct>0%</span>
+                    </div>
+                    <div class="bd-toc-bar"><div data-read-bar></div></div>
+                    <nav data-toc></nav>
                 </div>
             </div>
         </aside>
@@ -186,7 +196,7 @@
             {{-- Table of contents (mobile) --}}
             <details class="bd-mtoc group mb-8 lg:hidden" data-toc-wrap hidden>
                 <summary>
-                    <span class="inline-flex items-center gap-2"><i data-lucide="list" class="size-4 text-brand"></i>On this page</span>
+                    <span>On this page</span>
                     <i data-lucide="chevron-down" class="size-5 transition group-open:rotate-180"></i>
                 </summary>
                 <nav data-toc></nav>
