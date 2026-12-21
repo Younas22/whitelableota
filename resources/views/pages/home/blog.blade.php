@@ -16,7 +16,7 @@
 
         <ul class="no-scrollbar -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" data-reveal>
             @foreach($topics as $t)
-            <li class="shrink-0"><a href="{{ route('blog', ['search' => $t]) }}" class="chip !px-4 !py-2 !text-sm transition hover:border-ink hover:bg-ink hover:text-white">{{ $t }}</a></li>
+            <li class="shrink-0"><a href="{{ route('blog', ['search' => $t]) }}" rel="nofollow" class="chip !px-4 !py-2 !text-sm transition hover:border-ink hover:bg-ink hover:text-white">{{ $t }}</a></li>
             @endforeach
         </ul>
 
@@ -24,9 +24,9 @@
         <div class="mt-10 grid gap-5 lg:grid-cols-12" data-stagger>
             <article class="group relative overflow-hidden rounded-3xl bg-ink text-white lg:col-span-7" data-reveal>
                 <a href="{{ route('blog.details', $lead->slug) }}" class="flex h-full flex-col">
-                    <div class="relative grid aspect-[16/9] place-items-center overflow-hidden bg-cream"><i data-lucide="layers" class="size-10 text-ink/20"></i>
+                    <div class="relative grid place-items-center overflow-hidden bg-ink" style="aspect-ratio:1200/630"><i data-lucide="layers" class="size-10" style="color:rgba(255,255,255,.2)"></i>
                         @if($lead->featured_image)
-                        <img src="{{ asset('public/' . $lead->featured_image) }}" alt="" loading="lazy" decoding="async" width="1200" height="675" onerror="this.remove()" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105">
+                        <img src="{{ asset('public/' . $lead->featured_image) }}" alt="{{ $lead->title }}" loading="lazy" decoding="async" width="1200" height="630" onerror="this.remove()" class="absolute inset-0 size-full" style="object-fit:contain">
                         @endif
                     </div>
                     <div class="flex flex-1 flex-col p-7 sm:p-8">
@@ -43,10 +43,10 @@
             <div class="grid gap-5 lg:col-span-5">
                 @foreach($rest as $post)
                 <article class="group rounded-3xl border border-ink/10 bg-white transition hover:border-ink hover:shadow-lift" data-reveal>
-                    <a href="{{ route('blog.details', $post->slug) }}" class="grid h-full grid-cols-[112px_1fr] gap-5 p-4 sm:grid-cols-[150px_1fr]">
-                        <div class="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-cream"><i data-lucide="layers" class="size-7 text-ink/20"></i>
+                    <a href="{{ route('blog.details', $post->slug) }}" class="grid h-full grid-cols-[112px_1fr] items-center gap-5 p-4 sm:grid-cols-[150px_1fr]">
+                        <div class="relative grid place-items-center overflow-hidden rounded-2xl bg-ink" style="aspect-ratio:1200/630"><i data-lucide="layers" class="size-7" style="color:rgba(255,255,255,.2)"></i>
                             @if($post->featured_image)
-                            <img src="{{ asset('public/' . $post->featured_image) }}" alt="" loading="lazy" decoding="async" width="300" height="300" onerror="this.remove()" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105">
+                            <img src="{{ asset('public/' . $post->featured_image) }}" alt="{{ $post->title }}" loading="lazy" decoding="async" width="300" height="158" onerror="this.remove()" class="absolute inset-0 size-full" style="object-fit:contain">
                             @endif
                         </div>
                         <div class="flex flex-col justify-center py-1">
