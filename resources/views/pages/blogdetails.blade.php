@@ -7,7 +7,8 @@
     $shareUrl = rawurlencode($url);
     $authorName = trim($post->author->full_name ?? '') ?: config('app.name') . ' Team';
     $initials = collect(explode(' ', $authorName))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
-    $readMins = $post->reading_time ?: max(1, (int) ceil(str_word_count(strip_tags((string) $post->content)) / 220));
+    $readMins = max(1, (int) ceil(str_word_count(strip_tags((string) $post->content)) / 220));
+    $updatedAt = $post->updated_at && $post->published_at && $post->updated_at->gt($post->published_at->copy()->addDay()) ? $post->updated_at : null;
     $wa = wlo_whatsapp_url('Hi! I read "' . $post->title . '" and would like a quote for ' . config('app.name') . '.');
     $share = [
         ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' . $shareUrl, 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.6-2.64-1.62 0-1.86 1.26-1.86 2.56v4.92h-4v-11Z'],
@@ -17,13 +18,80 @@
     ];
 @endphp
 
+<style>
+    /* ===== Blog detail layout (self-contained so it does not depend on a Tailwind rebuild) ===== */
+    .bd-hero { display: grid; gap: 2.5rem; align-items: center; }
+    .bd-hero-media { position: relative; }
+    .bd-hero-media .bd-frame { position: relative; overflow: hidden; border-radius: 1.75rem; background: var(--color-ink); aspect-ratio: 1200 / 630; box-shadow: 0 30px 60px -30px rgba(36,36,36,.45); }
+    .bd-hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .bd-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+    .bd-fact { border-radius: 1rem; background: #fff; border: 1px solid rgba(36,36,36,.08); padding: .8rem 1rem; }
+    .bd-fact b { display: block; font-family: var(--font-display, inherit); font-size: 1.05rem; color: var(--color-ink); }
+    .bd-fact span { font-size: .75rem; color: rgba(36,36,36,.55); }
+    .bd-title { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); line-height: 1.12; }
+    @media (min-width: 1024px) {
+        .bd-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 3.5rem; }
+    }
+
+    .bd-body { display: grid; gap: 2.5rem; }
+    .bd-main { min-width: 0; max-width: 780px; width: 100%; }
+    .bd-side { display: none; }
+    @media (min-width: 1024px) {
+        .bd-body { grid-template-columns: 290px minmax(0, 1fr); gap: 4rem; }
+        .bd-side { display: block; }
+    }
+    @media (min-width: 1280px) {
+        .bd-body { grid-template-columns: 300px minmax(0, 1fr); gap: 5rem; }
+    }
+    .bd-sticky { position: sticky; top: 6.5rem; display: grid; gap: 1rem; }
+
+    /* Table of contents */
+    .bd-toc { border-radius: 1.5rem; background: var(--color-cream); padding: 1.25rem 1.1rem 1rem; }
+    .bd-toc-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 0 .35rem; }
+    .bd-toc-title { display: flex; align-items: center; gap: .5rem; font-family: var(--font-display, inherit); font-weight: 800; font-size: 1rem; color: var(--color-ink); }
+    .bd-toc-pct { font-size: .75rem; font-weight: 700; color: var(--color-ink); background: #fff; border-radius: 999px; padding: .2rem .6rem; }
+    .bd-toc-bar { margin: .85rem .35rem 0; height: 4px; border-radius: 999px; background: rgba(36,36,36,.08); overflow: hidden; }
+    .bd-toc-bar > div { height: 100%; width: 0; border-radius: 999px; background: var(--color-brand); transition: width .15s; }
+    .bd-toc nav { margin-top: .85rem; max-height: calc(100vh - 21rem); overflow-y: auto; scrollbar-width: none; padding-right: .1rem; }
+    .bd-toc nav::-webkit-scrollbar { display: none; }
+    .bd-toc ol { list-style: none; margin: 0; padding: 0; counter-reset: bdtoc; display: grid; gap: .15rem; }
+    .bd-toc li { margin: 0; }
+    .bd-toc .toc-link { display: flex; gap: .6rem; align-items: flex-start; border: 0; border-radius: .75rem; padding: .5rem .6rem; font-size: .875rem; line-height: 1.4; color: rgba(36,36,36,.68); text-decoration: none; transition: background .15s, color .15s; }
+    .bd-toc .toc-link:not(.is-sub)::before { counter-increment: bdtoc; content: counter(bdtoc, decimal-leading-zero); flex: none; min-width: 1.6rem; font-size: .72rem; font-weight: 700; line-height: 1.6; color: rgba(36,36,36,.35); }
+    .bd-toc .toc-link.is-sub { padding: .3rem .6rem .3rem 2.75rem; font-size: .8rem; position: relative; }
+    .bd-toc .toc-link.is-sub::before { content: ""; position: absolute; left: 2.05rem; top: .8rem; width: 5px; height: 5px; border-radius: 999px; background: rgba(36,36,36,.25); }
+    .bd-toc .toc-link:hover { background: rgba(255,255,255,.7); color: var(--color-ink); }
+    .bd-toc .toc-link.is-active { background: #fff; color: var(--color-ink); font-weight: 600; box-shadow: 0 6px 16px -10px rgba(36,36,36,.35); }
+    .bd-toc .toc-link.is-active::before { color: var(--color-brand); }
+    .bd-toc .toc-link.is-sub.is-active::before { background: var(--color-brand); }
+
+    /* Mobile TOC */
+    .bd-mtoc { border-radius: 1.25rem; background: var(--color-cream); }
+    .bd-mtoc summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; padding: 1rem 1.15rem; font-family: var(--font-display, inherit); font-weight: 800; }
+    .bd-mtoc summary::-webkit-details-marker { display: none; }
+    .bd-mtoc nav { padding: 0 .6rem .8rem; }
+    .bd-mtoc ol { list-style: none; margin: 0; padding: 0; counter-reset: bdtoc; }
+    .bd-mtoc .toc-link { display: flex; gap: .6rem; border: 0; border-radius: .7rem; padding: .5rem .6rem; font-size: .9rem; color: rgba(36,36,36,.72); }
+    .bd-mtoc .toc-link:not(.is-sub)::before { counter-increment: bdtoc; content: counter(bdtoc, decimal-leading-zero); flex: none; min-width: 1.6rem; font-size: .75rem; font-weight: 700; color: var(--color-brand); line-height: 1.7; }
+    .bd-mtoc .toc-link.is-sub { padding-left: 2.8rem; font-size: .82rem; }
+
+    /* Compact sidebar CTA */
+    .bd-cta { border-radius: 1.5rem; background: var(--color-ink); color: #fff; padding: 1.25rem; }
+    .bd-cta p.t { font-family: var(--font-display, inherit); font-weight: 800; font-size: 1.05rem; line-height: 1.3; }
+    .bd-cta p.s { margin-top: .35rem; font-size: .8rem; color: rgba(255,255,255,.6); }
+
+    /* Reading comfort */
+    .bd-main .article-body { font-size: 1.1rem; line-height: 1.85; }
+    .bd-main .article-body table { display: block; width: 100%; overflow-x: auto; }
+</style>
+
 {{-- Reading progress --}}
 <div class="fixed inset-x-0 top-0 z-[70] h-1 bg-transparent" aria-hidden="true">
     <div class="h-full w-0 bg-brand transition-[width] duration-100" data-read-progress></div>
 </div>
 
 <div data-article>
-{{-- ===== Article header ===== --}}
+{{-- ===== Article header: text + featured image side by side ===== --}}
 <header class="relative overflow-hidden bg-white">
     <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[30%] bg-cream lg:block" aria-hidden="true"></div>
     <div class="relative mx-auto max-w-7xl px-5 pt-10 pb-12 lg:px-8 lg:pt-14 lg:pb-16">
@@ -34,82 +102,94 @@
                 <li><a href="{{ route('blog') }}" class="hover:text-ink">Blog</a></li>
                 @if($post->category)
                 <li aria-hidden="true"><i data-lucide="chevron-down" class="size-3.5 -rotate-90"></i></li>
-                <li><a href="{{ route('blog', ['category' => $post->category->slug]) }}" class="hover:text-ink">{{ $post->category->name }}</a></li>
+                <li><a href="{{ route('blog', ['category' => $post->category->slug]) }}" rel="nofollow" class="hover:text-ink">{{ $post->category->name }}</a></li>
                 @endif
             </ol>
         </nav>
 
-        <div class="mt-8 max-w-4xl" data-stagger>
-            @if($post->category)
-            <a href="{{ route('blog', ['category' => $post->category->slug]) }}" class="inline-flex rounded-lg bg-brand px-3 py-1 text-xs font-bold text-ink" data-reveal>{{ $post->category->name }}</a>
-            @endif
-            <h1 class="mt-5 font-display text-[2.1rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-ink sm:text-5xl lg:text-[3.4rem]" data-reveal>{{ $post->title }}</h1>
-            @if($post->excerpt)
-            <p class="mt-6 max-w-3xl text-lg leading-relaxed text-ink/70" data-reveal>{{ $post->excerpt }}</p>
-            @endif
+        <div class="bd-hero mt-8">
+            <div data-stagger>
+                @if($post->category)
+                <a href="{{ route('blog', ['category' => $post->category->slug]) }}" rel="nofollow" class="inline-flex rounded-lg bg-brand px-3 py-1 text-xs font-bold text-ink" data-reveal>{{ $post->category->name }}</a>
+                @endif
+                <h1 class="bd-title mt-5 font-display font-extrabold tracking-[-0.025em] text-ink" data-reveal>{{ $post->title }}</h1>
+                @if($post->excerpt)
+                <p class="mt-6 text-lg leading-relaxed text-ink/70" data-reveal>{{ $post->excerpt }}</p>
+                @endif
 
-            <div class="mt-8 flex flex-wrap items-center justify-between gap-6 border-t border-ink/10 pt-6" data-reveal>
-                <div class="flex items-center gap-3">
-                    <span class="grid size-11 place-items-center rounded-full bg-ink font-display text-sm font-extrabold text-brand" aria-hidden="true">{{ $initials }}</span>
-                    <div>
-                        <p class="font-semibold text-ink">{{ $authorName }}</p>
-                        <p class="flex flex-wrap items-center gap-x-3 text-sm text-ink/55">
-                            <span>{{ optional($post->published_at)->format('M j, Y') }}</span>
-                            <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="size-3.5"></i>{{ $readMins }} min read</span>
-                            <span class="inline-flex items-center gap-1"><i data-lucide="trending-up" class="size-3.5"></i>{{ number_format($post->views_count) }} reads</span>
-                        </p>
+                <div class="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-ink/10 pt-6" data-reveal>
+                    <div class="flex items-center gap-3">
+                        <span class="grid size-11 place-items-center rounded-full bg-ink font-display text-sm font-extrabold text-brand" aria-hidden="true">{{ $initials }}</span>
+                        <div>
+                            <p class="font-semibold text-ink">{{ $authorName }}</p>
+                            <p class="text-sm text-ink/55">{{ optional($post->published_at)->format('M j, Y') }}@if($updatedAt) · Updated {{ $updatedAt->format('M j, Y') }}@endif</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2" aria-label="Share this article">
+                        @foreach($share as [$name, $href, $path])
+                        <a href="{{ $href }}" target="_blank" rel="noopener nofollow" aria-label="Share on {{ $name }}"
+                           class="grid size-10 place-items-center rounded-xl border border-ink/15 bg-white text-ink transition hover:-translate-y-0.5 hover:border-ink">
+                            <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true"><path d="{{ $path }}"/></svg>
+                        </a>
+                        @endforeach
+                        <button type="button" data-copy-link="{{ $url }}" aria-label="Copy link"
+                                class="inline-flex h-10 items-center gap-2 rounded-xl border border-ink/15 bg-white px-3 text-sm font-semibold transition hover:border-ink">
+                            <i data-lucide="link" class="size-4"></i><span data-copy-label>Copy link</span>
+                        </button>
                     </div>
                 </div>
-                <div class="flex items-center gap-2" aria-label="Share this article">
-                    @foreach($share as [$name, $href, $path])
-                    <a href="{{ $href }}" target="_blank" rel="noopener" aria-label="Share on {{ $name }}"
-                       class="grid size-10 place-items-center rounded-xl border border-ink/15 bg-white text-ink transition hover:-translate-y-0.5 hover:border-ink">
-                        <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true"><path d="{{ $path }}"/></svg>
-                    </a>
-                    @endforeach
-                    <button type="button" data-copy-link="{{ $url }}" aria-label="Copy link"
-                            class="inline-flex h-10 items-center gap-2 rounded-xl border border-ink/15 bg-white px-3 text-sm font-semibold transition hover:border-ink">
-                        <i data-lucide="link" class="size-4"></i><span data-copy-label>Copy link</span>
-                    </button>
+            </div>
+
+            <div class="bd-hero-media" data-reveal>
+                @if($post->featured_image)
+                <div class="bd-frame">
+                    <img src="{{ asset('public/' . $post->featured_image) }}" alt="{{ $post->title }}" width="1200" height="630" fetchpriority="high" decoding="async"
+                         onerror="this.closest('.bd-frame').remove()">
+                </div>
+                @endif
+                <div class="bd-facts">
+                    <div class="bd-fact"><b>{{ $readMins }} min</b><span>Reading time</span></div>
+                    <div class="bd-fact"><b>{{ number_format(max(1, (int) $post->views_count)) }}</b><span>Reads</span></div>
+                    <div class="bd-fact"><b>{{ $post->category->name ?? 'Guide' }}</b><span>Topic</span></div>
                 </div>
             </div>
         </div>
     </div>
 </header>
 
-{{-- ===== Featured image ===== --}}
-@if($post->featured_image)
-<div class="mx-auto max-w-7xl px-5 lg:px-8" data-reveal>
-    <div class="relative overflow-hidden rounded-[2rem] bg-cream">
-        <img src="{{ asset('public/' . $post->featured_image) }}" alt="{{ $post->title }}" width="1600" height="900" fetchpriority="high" decoding="async"
-             onerror="this.closest('div').parentElement.remove()" class="max-h-[560px] w-full object-cover">
-    </div>
-</div>
-@endif
-
-{{-- ===== Body: TOC · article · quote card ===== --}}
+{{-- ===== Body: sidebar (TOC + quote) · article ===== --}}
 <section class="bg-white py-12 lg:py-16">
-    <div class="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-12 lg:px-8">
+    <div class="bd-body mx-auto max-w-7xl px-5 lg:px-8">
 
-        {{-- Table of contents (desktop) --}}
-        <aside class="hidden lg:col-span-3 lg:block" aria-label="Table of contents">
-            <div class="sticky top-28 rounded-3xl border border-ink/10 bg-white p-5" data-toc-wrap hidden>
-                <p class="flex items-center justify-between text-xs font-semibold tracking-[0.14em] text-ink/55 uppercase">
-                    In this article <span class="font-display text-sm tracking-normal text-ink" data-read-pct>0%</span>
-                </p>
-                <div class="mt-3 h-1 rounded-full bg-cream"><div class="h-1 w-0 rounded-full bg-brand" data-read-bar></div></div>
-                <nav class="mt-4 max-h-[60vh] overflow-y-auto pr-1" data-toc></nav>
+        {{-- Sidebar (desktop) --}}
+        <aside class="bd-side" aria-label="Table of contents">
+            <div class="bd-sticky">
+                <div class="bd-toc" data-toc-wrap hidden>
+                    <div class="bd-toc-head">
+                        <p class="bd-toc-title"><i data-lucide="list" class="size-4 text-brand"></i>On this page</p>
+                        <span class="bd-toc-pct" data-read-pct>0%</span>
+                    </div>
+                    <div class="bd-toc-bar"><div data-read-bar></div></div>
+                    <nav data-toc></nav>
+                </div>
+                <div class="bd-cta">
+                    <p class="t">Launch your own travel platform</p>
+                    <p class="s">One-time price · full source code · from ${{ number_format($site['plans'][0]['price']) }}</p>
+                    <a href="{{ route('home') }}#consultation" class="btn btn-md btn-primary mt-4 w-full" data-track="cta" data-track-label="Get Your Platform Quote" data-track-location="blog-sidebar">Get a Quote <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
+                    <a href="{{ route('home') }}#consultation" class="mt-3 block text-center text-sm font-semibold text-white/80 underline decoration-brand underline-offset-4 hover:text-white" data-choose-package="Live Demo" data-track="demo" data-track-location="blog-sidebar">or request a live demo</a>
+                </div>
             </div>
         </aside>
 
         {{-- Article --}}
-        <div class="min-w-0 lg:col-span-6">
+        <div class="bd-main">
             {{-- Table of contents (mobile) --}}
-            <details class="group mb-8 rounded-2xl border border-ink/10 bg-cream lg:hidden" data-toc-wrap hidden>
-                <summary class="flex cursor-pointer list-none items-center justify-between p-4 font-display font-bold">
-                    In this article <i data-lucide="chevron-down" class="size-5 transition group-open:rotate-180"></i>
+            <details class="bd-mtoc group mb-8 lg:hidden" data-toc-wrap hidden>
+                <summary>
+                    <span class="inline-flex items-center gap-2"><i data-lucide="list" class="size-4 text-brand"></i>On this page</span>
+                    <i data-lucide="chevron-down" class="size-5 transition group-open:rotate-180"></i>
                 </summary>
-                <nav class="border-t border-ink/10 px-4 pb-4" data-toc></nav>
+                <nav data-toc></nav>
             </details>
 
             <article class="article-body" data-article-body>
@@ -159,27 +239,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- Sticky quote card (desktop) --}}
-        <aside class="hidden lg:col-span-3 lg:block" aria-label="Get a quote">
-            <div class="sticky top-28 grid gap-4">
-                <div class="rounded-3xl bg-ink p-6 text-white">
-                    <span class="grid size-11 place-items-center rounded-xl bg-brand text-ink"><i data-lucide="rocket" class="size-5"></i></span>
-                    <p class="mt-4 font-display text-xl leading-snug font-bold">Ready to launch your own travel platform?</p>
-                    <ul class="mt-4 grid gap-2 text-sm text-white/70">
-                        @foreach(['One-time purchase', 'Full source code', 'Flights, hotels, tours & visa'] as $p)
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="size-4 text-brand"></i>{{ $p }}</li>
-                        @endforeach
-                    </ul>
-                    <p class="mt-4 text-sm text-white/60">From <span class="font-display text-lg font-extrabold text-white">${{ number_format($site['plans'][0]['price']) }}</span> · save 20%</p>
-                    <a href="{{ route('home') }}#consultation" class="btn btn-md btn-primary mt-5 w-full" data-track="cta" data-track-label="Get Your Platform Quote" data-track-location="blog-sidebar">Get a Quote <i data-lucide="arrow-right" class="btn-arrow size-4"></i></a>
-                    <a href="{{ route('home') }}#consultation" class="mt-3 block text-center text-sm font-semibold text-white/80 underline decoration-brand underline-offset-4 hover:text-white" data-choose-package="Live Demo" data-track="demo" data-track-location="blog-sidebar">or request a live demo</a>
-                </div>
-                <a href="{{ route('blog') }}" class="flex items-center justify-between rounded-2xl border border-ink/10 p-4 text-sm font-semibold transition hover:border-ink">
-                    All articles <i data-lucide="arrow-right" class="size-4 text-brand"></i>
-                </a>
-            </div>
-        </aside>
     </div>
 </section>
 
