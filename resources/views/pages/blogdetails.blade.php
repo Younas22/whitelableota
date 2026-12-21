@@ -87,12 +87,24 @@
 </style>
 
 <script>
-    document.addEventListener('scroll', function () {
-        var a = document.querySelector('.bd-toc .toc-link.is-active'); if (!a) return;
-        var n = a.closest('nav'), top = a.offsetTop - n.scrollTop;
-        if (top < 0 || top > n.clientHeight - 48) n.scrollTo({ top: a.offsetTop - n.clientHeight / 3, behavior: 'smooth' });
-        n.classList.toggle('bd-more', n.scrollTop + n.clientHeight < n.scrollHeight - 4);
-    }, { passive: true });
+    (function () {
+        var ticking = false;
+        function syncToc() {
+            ticking = false;
+            var hs = document.querySelectorAll('[data-article-body] h2[id], [data-article-body] h3[id]');
+            if (!hs.length) return;
+            var cur = hs[0];
+            for (var i = 0; i < hs.length; i++) { if (hs[i].getBoundingClientRect().top < 140) cur = hs[i]; else break; }
+            document.querySelectorAll('.toc-link').forEach(function (l) { l.classList.toggle('is-active', l.getAttribute('href') === '#' + cur.id); });
+            var act = document.querySelector('.bd-toc .toc-link.is-active');
+            if (!act) return;
+            var n = act.closest('nav'), top = act.offsetTop - n.scrollTop;
+            if (top < 0 || top > n.clientHeight - 48) n.scrollTo({ top: act.offsetTop - n.clientHeight / 3, behavior: 'smooth' });
+            n.classList.toggle('bd-more', n.scrollTop + n.clientHeight < n.scrollHeight - 4);
+        }
+        document.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(syncToc); } }, { passive: true });
+        window.addEventListener('load', syncToc);
+    })();
 </script>
 
 {{-- Reading progress --}}
